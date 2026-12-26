@@ -1,0 +1,42 @@
+'use strict';
+// 👨‍👩‍👧 El panel para el adulto (Menú → Configuración → Para papás): qué está practicando el niño, dicho en positivo, y cómo ayudarle en casa.
+// Se abre con una clave de 4 a 8 números que se crea la primera vez. En este teléfono solo queda su resumen (clave «dylandia-papas»), nunca la clave.
+// Si se olvida, se puede poner otra, pero se borra lo aprendido: así nadie mira sin permiso.
+const Papas = (() => {
+  const $ = id => document.getElementById(id), CLAVE = 'dylandia-papas', VUELTAS = 3000; let J, fallos = 0, hasta = 0;
+  // SHA-256: el navegador solo trae el suyo en páginas https, y en la casa se juega por http
+  function resumen(t) {
+    const K = [], H = [], raiz = (n, p) => { const v = Math.pow(n, p); return ((v - Math.floor(v)) * 4294967296) | 0; }; for (let n = 2; K.length < 64; n++) { let primo = true; for (let i = 2; i * i <= n; i++) if (n % i === 0) { primo = false; break; } if (primo) { if (H.length < 8) H.push(raiz(n, 1 / 2)); K.push(raiz(n, 1 / 3)); } }
+    const b = [...new TextEncoder().encode(t)], largo = b.length * 8; b.push(128); while (b.length % 64 !== 56) b.push(0); for (let i = 7; i >= 0; i--) b.push(i > 3 ? 0 : (largo >>> (i * 8)) & 255); const g = (x, n) => (x >>> n) | (x << (32 - n));
+    for (let o = 0; o < b.length; o += 64) {
+      const w = []; for (let i = 0; i < 64; i++) { if (i < 16) w[i] = (b[o + i * 4] << 24) | (b[o + i * 4 + 1] << 16) | (b[o + i * 4 + 2] << 8) | b[o + i * 4 + 3]; else { const x = w[i - 15], y = w[i - 2]; w[i] = (w[i - 16] + (g(x, 7) ^ g(x, 18) ^ (x >>> 3)) + w[i - 7] + (g(y, 17) ^ g(y, 19) ^ (y >>> 10))) | 0; } }
+      let [A, B, C, D, E, F, G, I] = H; for (let i = 0; i < 64; i++) { const t1 = (I + (g(E, 6) ^ g(E, 11) ^ g(E, 25)) + ((E & F) ^ (~E & G)) + K[i] + w[i]) | 0, t2 = ((g(A, 2) ^ g(A, 13) ^ g(A, 22)) + ((A & B) ^ (A & C) ^ (B & C))) | 0; I = G; G = F; F = E; E = (D + t1) | 0; D = C; C = B; B = A; A = (t1 + t2) | 0; } [A, B, C, D, E, F, G, I].forEach((v, i) => { H[i] = (H[i] + v) | 0; });
+    } return H.map(v => (v >>> 0).toString(16).padStart(8, '0')).join('');
+  }
+  const moler = (c, sal) => { let h = sal + c; for (let i = 0; i < VUELTAS; i++) h = resumen(sal + h); return h; };
+  const leer = () => { try { const q = JSON.parse(localStorage.getItem(CLAVE)); return q && typeof q.sal === 'string' && typeof q.h === 'string' ? q : null; } catch (e) { return null; } };
+  function poner(c) { const sal = Array.from(crypto.getRandomValues(new Uint8Array(12)), v => v.toString(16).padStart(2, '0')).join(''); try { localStorage.setItem(CLAVE, JSON.stringify({ sal, h: moler(c, sal) })); return true; } catch (e) { return false; } }
+  const cosa = (t, c, x) => Object.assign(document.createElement(t), { className: c || '', textContent: x || '' }), boton = (x, c, f) => { const b = cosa('button', c, x); b.onclick = f; return b; };
+  const pinta = (...l) => { $('pa-cuerpo').replaceChildren(...l); $('pa-cuerpo').scrollTop = 0; };
+  function pedir(titulo, texto, pie, f, extra) { // una casilla de números
+    const c = cosa('div', 'pa-clave'), i = cosa('input'), n = cosa('small', 'pa-nota', pie); i.type = 'password'; i.inputMode = 'numeric'; i.maxLength = 8; i.autocomplete = 'off'; i.setAttribute('aria-label', titulo); const va = () => { const e = f(i.value.trim()); if (e) { n.textContent = e; n.classList.add('mal'); i.value = ''; Sonido.no(); } }; i.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') va(); }; i.onkeyup = e => e.stopPropagation(); c.append(cosa('b', '', titulo), cosa('p', '', texto), i, boton('Entrar', 'grande', va), n); if (extra) c.append(extra); pinta(c);
+  }
+  // Una cuenta que un niño pequeño no resuelve de memoria: para que la primera clave la ponga un adulto
+  function adulto(f) { const a = 13 + Math.floor(Math.random() * 6), b = 6 + Math.floor(Math.random() * 4); pedir('Esto es para un adulto', `¿Cuánto es ${a} × ${b}?`, 'Llama a tu papá, a tu mamá o a quien te cuida.', v => { if (+v !== a * b) return 'No es ese número. ¿Le pides ayuda a un adulto?'; f(); }); $('pa-cuerpo').querySelector('input').type = 'text'; }
+  const nueva = () => pedir('Crea una clave', 'Escribe de 4 a 8 números. La van a pedir cada vez que entres aquí.', 'Se guarda solo en este teléfono.', v => { if (!/^\d{4,8}$/.test(v)) return 'Deben ser de 4 a 8 números.'; if (!poner(v)) return 'Este teléfono no deja guardar la clave.'; Sonido.fanfarria(); panel(); });
+  function entrar() {
+    const q = leer(); if (!q) return adulto(nueva); pedir('Escribe la clave', 'La que creaste la primera vez.', '', v => { const s = Math.ceil((hasta - Date.now()) / 1000); if (s > 0) return `Espera ${s} segundos y prueba otra vez.`; if (moler(v, q.sal) !== q.h) { if (++fallos >= 5) { fallos = 0; hasta = Date.now() + 60000; } return 'Esa no es la clave.'; } fallos = 0; panel(); },
+      boton('Olvidé la clave', 'ficha boton', () => adulto(() => { const c = cosa('div', 'pa-clave'); c.append(cosa('b', '', '¿Poner una clave nueva?'), cosa('p', '', 'Se borra lo que el juego ha aprendido. Las monedas, los premios y el avance no se tocan.'), boton('Sí, clave nueva', 'grande', () => { Aprende.borrar(J.guardado); J.guardar(); try { localStorage.removeItem(CLAVE); } catch (e) { /* sin permiso para guardar */ } nueva(); }), boton('No, volver', 'ficha boton', entrar)); pinta(c); })));
+  }
+  const DICE = ['✨ Por descubrir', '🌱 Está creciendo', '👍 Va bien', '⭐ Le va muy bien'];
+  function panel() {
+    const g = J.guardado, l = Aprende.resumen(g), con = l.filter(q => q.va), fuerte = con.filter(q => q.va > 1).sort((a, b) => b.va - a.va || b.n - a.n).slice(0, 3), crece = con.filter(q => q.va === 1), faltan = l.filter(q => !q.va), retos = Aprende.leCuesta(g).slice(0, 4).map(t => (Retos.TIPOS_R[t] || [0, (Preguntas.materia(t.slice(2)) || [])[2]])[1]).filter(Boolean), nombre = g.nombre || 'Tu niño o niña', lista = q => q.map(v => v.nombre.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' y $1');
+    const r = cosa('div', 'pa-resumen'); r.append(cosa('b', '', con.length ? `¿Cómo va ${nombre}?` : `Todavía estamos conociendo a ${nombre}`)); const dice = t => r.append(cosa('p', '', t)); if (!con.length) dice('Cuando juegue algunos retos o la Gran Trivia, aquí verás qué disfruta y qué está practicando.'); if (fuerte.length) dice(`⭐ Se le facilita: ${lista(fuerte)}.`); if (crece.length) dice(`🌱 Está creciendo en: ${lista(crece)}.`); if (retos.length) dice(`🦉 Lo que más está practicando: ${retos.join(', ').replace(/, ([^,]*)$/, ' y $1')}. ${Aprende.activo(g) ? 'El búho le propone misiones cortas de esto, con pistas.' : 'Las misiones del búho están apagadas.'}`); if (con.length && faltan.length) dice(`✨ Por descubrir: ${lista(faltan.slice(0, 3))}.`);
+    const t = cosa('div', 'pa-areas'); for (const q of [...l].sort((a, b) => (a.va || 9) - (b.va || 9) || b.sem - a.sem)) { const f = cosa('div', 'pa-area v' + q.va), a = cosa('div'), d = cosa('span', 'pa-va', DICE[q.va]); a.append(cosa('b', '', `${q.ico} ${q.nombre}`), cosa('small', '', q.sem ? `${q.sem} ${q.sem > 1 ? 'veces' : 'vez'} esta semana` : q.n ? 'Esta semana no ha jugado' : 'Aún no lo prueba')); f.append(a, d, cosa('p', '', '🏠 ' + q.idea)); t.append(f); }
+    const si = Aprende.activo(g), pie = cosa('div', 'pa-pie'), nota = cosa('small', 'pa-nota', 'Estos datos se quedan en este teléfono y, si tiene cuenta, en el computador de la casa. No van a internet ni los ven otros jugadores.'); let seguro = false;
+    const b = boton('🗑️ Borrar lo aprendido', 'ficha boton', () => { if (!seguro) { seguro = true; b.textContent = '¿Seguro? Toca otra vez'; b.classList.add('pide'); return; } Aprende.borrar(g); J.guardar(); Sonido.aro(); panel(); });
+    pie.append(boton(si ? '🦉 Misiones del búho: sí' : '🦉 Misiones del búho: no', 'ficha boton' + (si ? ' activa' : ''), () => { Aprende.apagar(g, si); if (si) Eventos.quitar('cierra'); J.guardar(); Sonido.aro(); const y = $('pa-cuerpo').scrollTop; panel(); $('pa-cuerpo').scrollTop = y; }), b, boton('🔑 Cambiar la clave', 'ficha boton', nueva)); pinta(r, t, pie, nota);
+  }
+  const abrir = () => { $('config').classList.add('oculto'); $('papas').classList.remove('oculto'); entrar(); }, cerrar = () => { $('pa-cuerpo').replaceChildren(); $('papas').classList.add('oculto'); };
+  return { resumen, abrir, preparar(j) { J = j; $('b-papas').onclick = abrir; $('pa-cerrar').onclick = () => { cerrar(); $('config').classList.remove('oculto'); }; Paneles.alCerrar('papas', cerrar); } };
+})();

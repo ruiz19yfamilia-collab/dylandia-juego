@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Dylandia</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#7fd3ff">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏎️</text></svg>">
+<link rel="stylesheet" href="css/estilo.css">
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="icono-192.png">
+</head>
+<body>
+<canvas id="lienzo"></canvas>
+
+<div id="hud" class="oculto">
+  <div id="arriba-izq">
+    <div class="fila"><button class="ficha boton" id="b-menu">☰ Menú</button><button class="ficha boton" id="b-llaves">🔑 Mis carros</button><button class="ficha boton oculto" id="b-mimos"></button><button class="ficha boton oculto" id="b-candado">🔒 Cerrado</button><button class="ficha boton oculto" id="b-destino" aria-label="Quitar la marca"><span id="n-destino"></span> <i>✕</i></button></div>
+    <div class="ficha" id="monedas"><span>🪙 <b id="n-monedas">0</b></span><span>💎 <b id="n-gemas">0</b></span></div>
+  </div>
+  <canvas id="mapa" width="260" height="260" role="button" aria-label="Agrandar el mapa"></canvas>
+  <button class="ficha boton chico" id="b-mapa">➖</button>
+  <button class="ficha boton chico" id="b-zoom" aria-label="Acercar o alejar la vista">🔍</button>
+  <div id="hora" role="img"></div>
+  <div id="poder" class="ficha oculto"></div>
+  <div id="energia" class="oculto" aria-label="Energía">⚡<i><u id="n-energia"></u></i></div>
+  <div id="ritmo" class="ficha oculto"></div>
+  <div id="info-carrera" class="oculto"><b id="puesto">1º</b><span id="vuelta"></span><span id="tiempo"></span></div>
+  <div id="torre" class="oculto" aria-label="Puestos de la carrera"></div>
+  <div id="goma" class="oculto" aria-label="Llantas"><span id="gm-ico"></span><i><u id="gm-barra"></u></i></div>
+  <div id="boxes" class="oculto"><b id="bx-titulo"></b><div id="bx-gomas"></div><button id="bx-tocar" class="oculto" aria-label="Apretar la llanta"><span id="bx-barra"><u></u><i id="bx-aguja"></i></span><span id="bx-llantas"></span><b id="bx-reloj">0.0</b></button></div>
+  <div id="mega" class="oculto"><b id="mg-puntos">⭐ 0</b><span id="mg-combo" aria-live="polite"></span><button id="mg-reto">⏱️ Reto</button><button id="mg-libro" aria-label="Libro de trucos">📖</button></div>
+  <div id="pi-tablero" class="oculto"><b id="pi-dato"></b><button id="pi-salir" aria-label="Salir del juego">✕</button><p id="pi-dice" role="status"></p><div id="pi-aguja" class="oculto"><i></i><b id="pi-marcha">1</b></div><button id="pi-boton" class="oculto"></button></div>
+  <div id="caza" class="oculto"><b id="cz-reloj"></b><span id="cz-puntos"></span><button id="cz-salir" aria-label="Salir del juego">✕</button></div>
+  <div id="fam-cartel" class="oculto" aria-live="polite"></div>
+  <div id="ojos" class="oculto"><em>🙈</em><b>¡Sin mirar!</b><strong id="oj-n"></strong><small>Los demás se están escondiendo</small><button class="ficha boton" id="oj-salir">✕ Salir del juego</button></div>
+  <div id="trabajo" class="oculto"><em id="tr-ico"></em><div><span id="tr-texto"></span><i><u id="tr-barra"></u></i></div><small><b id="tr-gana"></b><span id="tr-lejos"></span></small><button id="tr-salir" aria-label="Terminar el trabajo">✕</button></div>
+  <div id="mision" class="oculto"><button id="mis-cuerpo"><em id="mis-ico"></em><span><b id="mis-titulo"></b><small id="mis-texto"></small></span><i id="mis-num"></i></button><button id="mis-salir" aria-label="Dejar la misión para después">✕</button></div>
+  <div id="estrellas" class="oculto"></div>
+  <div id="cuento" class="oculto" role="status"></div>
+  <div id="pista" class="oculto" role="status"></div>
+  <div id="aviso"></div>
+  <div id="guia-orilla" class="oculto" aria-hidden="true"><i>➤</i><em id="gb-ico"></em></div>
+  <div id="buceo" class="oculto"><button id="bu-salir" class="ficha boton chico" aria-label="Terminar el paseo">✕</button><div id="bu-arriba"><span id="bu-tanque" aria-label="Aire">🫧<i><u id="bu-aire"></u></i></span><b>🎁 <span id="bu-van">0/7</span></b></div><div id="bu-detector" role="status"><span id="bu-luces"><i></i><i></i><i></i><i></i><i></i></span><b id="bu-dice"></b><s><u id="bu-cava"></u></s></div><button class="accion" id="bu-sube">⬆️<small>SUBE</small></button><button class="accion" id="bu-baja">⬇️<small>BAJA</small></button></div>
+  <div id="cuenta"></div>
+  <div id="velocidad" class="oculto"><button id="b-radio" aria-label="Radio">📻</button><b id="n-vel">0</b> km/h<span id="n-llevas"></span><span id="salud" class="oculto"><s id="escudo" class="oculto" aria-label="Blindaje">🛡️<i><u id="n-escudo"></u></i></s><span id="gas" class="oculto" aria-label="Gasolina">⛽<i><u id="n-gas"></u></i></span><span id="vida">🔧<i><u id="n-salud"></u></i></span></span></div>
+
+  <div id="zona-palanca"><div id="palanca"><div id="perilla"></div></div></div>
+
+  <button class="accion oculto" id="b-adoptar">🐾<small>ADOPTAR</small></button>
+  <button class="ficha boton chico oculto" id="b-pista">📜 Pista</button>
+  <button class="accion oculto" id="b-ayudar">❓<small>AYUDAR</small></button>
+  <button class="accion oculto" id="b-entrar">🍦<small id="n-entrar">ENTRAR</small></button>
+  <button class="accion oculto" id="b-tarea">💦<small id="n-tarea">AGUA</small></button>
+  <button class="accion oculto" id="b-comer">🍕<small id="n-comer">COMER</small></button>
+  <button class="accion oculto" id="b-bailar">🕺<small>BAILAR</small></button>
+  <button class="accion oculto" id="b-sentar">🪑<small>SENTARSE</small></button>
+  <button class="accion oculto" id="b-jugar-j">🎉<small>JUGAR</small></button>
+  <button class="accion oculto" id="b-noria">🚶<small>BAJAR</small></button>
+  <button class="accion oculto" id="b-viajar">✈️<small>VIAJAR</small></button>
+  <button class="accion oculto" id="b-reparar">🔧<small id="n-reparar">REPARAR</small></button>
+  <button class="ficha boton oculto" id="b-epica">🎬 Ver otra vez</button>
+  <button class="accion oculto" id="b-correr">🏁<small>CORRER</small></button>
+  <div id="evento" class="oculto"><span id="ev-texto" role="status"></span><button id="ev-abrir"><em id="ev-ico"></em></button><button id="ev-cerrar" aria-label="Ahora no">✕</button></div>
+  <button class="ficha boton chico oculto" id="b-gestos" aria-label="Gestos">💬</button>
+  <button class="accion oculto" id="b-pasajero">💺<small id="n-pasajero">IR</small></button>
+  <button class="accion oculto" id="b-puerta">🚗<small>SUBIR</small></button>
+  <button class="accion oculto" id="b-coger"><span id="n-coger-i">🤲</span><small id="n-coger">COGER</small><i id="fuerza" class="oculto" aria-hidden="true"><s></s><u></u></i></button>
+  <button class="accion" id="b-saltar">⬆️<small>SALTAR</small></button>
+  <button class="accion oculto" id="b-bocina" aria-label="Pito">📣</button>
+  <button class="accion oculto" id="b-freno">🛑<small>FRENO</small></button>
+  <button class="accion oculto" id="b-nitro">🔥<small>NITRO</small></button>
+  <button class="accion oculto" id="b-boxes">🔧<small id="n-boxes">BOXES</small></button>
+  <button class="accion oculto" id="b-gas">🚀<small>ACELERA</small></button>
+</div>
+
+<div id="inicio" class="pantalla">
+  <h1>DYLANDIA</h1>
+  <label id="l-nombre">¿Cómo te llamas? <input id="nombre" maxlength="12" autocomplete="off" placeholder="Tu nombre"></label>
+  <div class="fila" id="elige"><button class="grande" id="b-jugar">🚗 Jugar solo</button><button class="grande" id="b-multi">👥 Multijugador</button></div>
+  <button class="ficha boton" id="b-cuenta">🔐 Mi cuenta</button>
+  <p class="girar">📱↪ Se juega mejor con el teléfono acostado</p>
+  <p class="teclado">Flechas: mover · Espacio: saltar o frenar · E: subir y bajar · H: pito</p>
+</div>
+
+<div id="mi-cuenta" data-panel="fijo" class="pantalla oculto">
+  <div class="hoja">
+    <div class="cabeza"><b>🔐 Mi cuenta</b><button class="ficha boton chico" id="cu-cerrar" aria-label="Cerrar">✖️</button></div>
+    <p id="cu-dice" aria-live="polite"></p>
+    <div id="cu-fuera">
+      <div class="campos"><label>Tu nombre <input id="cu-nombre" maxlength="12" autocomplete="username"></label><label>Tu contraseña <span><input id="cu-clave" type="password" maxlength="30" autocomplete="current-password" autocapitalize="none"><button id="cu-ver" class="ficha boton chico" aria-label="Ver la contraseña">👁️</button></span></label></div>
+      <div class="fila"><button class="grande" id="cu-entrar">Entrar</button><button class="grande claro" id="cu-crear">Crear cuenta</button><button class="ficha boton" id="cu-solo">No soy yo</button></div>
+    </div>
+    <div id="cu-dentro">
+      <b id="cu-quien"></b><span id="cu-lleva"></span><span id="cu-estado"></span>
+      <div class="fila"><input id="cu-nueva" type="text" maxlength="30" autocomplete="off" autocapitalize="none" placeholder="Contraseña nueva" aria-label="Contraseña nueva"><button class="ficha boton" id="cu-cambiar">Cambiar</button><button class="ficha boton" id="cu-salir">🚪 Salir de la cuenta</button></div>
+    </div>
+  </div>
+</div>
+
+<div id="cuenta-dos" data-panel="fijo" class="pantalla oculto">
+  <h2>¿Con cuál sigues?</h2>
+  <p>Jugaste en dos teléfonos y hay dos partidas distintas.</p>
+  <div id="cd-lista"></div>
+</div>
+
+<div id="cine" class="oculto"><div id="ci-letrero" class="oculto"><em id="ci-ico" aria-hidden="true"></em><p><b id="ci-nombre"></b><span id="ci-texto"></span></p></div><button class="ficha boton" id="ci-saltar">Saltar ⏭️</button></div>
+<div id="cava" data-panel="pausa" class="oculto">
+  <div id="ca-arriba"><button class="ficha boton chico" id="ca-salir" aria-label="Dejar de excavar">✖️</button><b id="ca-zona"></b><span id="ca-estrellas" aria-label="Cuidado con el hueso"></span><i id="ca-avance"><u id="ca-barra"></u></i></div>
+  <div id="ca-suelo"><canvas id="ca-lienzo" aria-label="El suelo para excavar"></canvas><p id="ca-dice" role="status"></p></div>
+  <div id="ca-cosas"><button id="ca-pala" class="ca-util">⛏️<small>PALA</small></button><button id="ca-pincel" class="ca-util">🖌️<small>PINCEL</small></button></div>
+  <div id="ca-fin" class="oculto"><div id="ca-carta"><h2 id="ca-titulo"></h2><div id="ca-medio"><canvas id="ca-foto" width="300" height="190"></canvas><div><p id="ca-pista"></p><div id="ca-opciones"></div></div></div><div class="fila" id="ca-botones"><button class="ficha boton" id="ca-museo">🏛️ Ver museo</button><button class="grande" id="ca-listo">✅ Seguir</button></div></div></div>
+</div>
+<div id="autodromo" data-panel="pausa" class="pantalla oculto">
+  <h2 id="au-titulo"></h2>
+  <div id="au-medio" class="desliza"></div>
+  <div id="au-pie" class="fila"></div>
+</div>
+<div id="exhibe" data-panel="pausa" class="oculto">
+  <div id="ex-zona"></div><i id="ex-flash" aria-hidden="true"></i>
+  <div id="ex-arriba"><b id="ex-titulo"></b><span id="ex-reloj"></span><button class="ficha boton chico" id="ex-salir" aria-label="Salir">✖️</button></div>
+  <p id="ex-dice" role="status"></p>
+  <div id="ex-abajo"><div id="ex-cartas" class="desliza"></div><button class="grande" id="ex-boton"></button></div>
+  <div id="ex-fin" class="oculto desliza"></div>
+</div>
+<div id="museo" data-panel="pausa" class="pantalla oculto">
+  <div class="cabeza"><h2>🏛️ Museo de los dinosaurios</h2><button class="ficha boton chico" id="mu-cerrar" aria-label="Volver">✖️</button></div>
+  <p id="mu-texto"></p>
+  <div id="mu-lista" class="desliza"></div>
+</div>
+<div id="colorear" data-panel="pausa" class="oculto">
+  <div id="co-galeria"><div class="cabeza"><h2>🎨 Sala de colorear</h2><button class="ficha boton chico" id="co-cerrar" aria-label="Volver">✖️</button></div><p id="co-texto"></p><div id="co-lista" class="desliza"></div></div>
+  <div id="co-mesa" class="oculto">
+    <div id="co-utiles"><button id="co-cubeta">🪣<small>Cubeta</small></button><button id="co-crayon">🖍️<small>Crayón</small></button><button id="co-borra">🧽<small>Borrar</small></button><button id="co-atras">↩️<small>Deshacer</small></button><button id="co-nuevo">📄<small>Limpiar</small></button></div>
+    <div id="co-papel"><canvas id="co-lienzo" width="800" height="600" aria-label="El dibujo"></canvas></div>
+    <div id="co-lado"><div id="co-colores"></div><button class="grande" id="co-listo">✅ Listo <span id="co-van"></span></button></div>
+  </div>
+</div>
+<div id="tesoros" data-panel="pausa" class="pantalla oculto">
+  <div class="cabeza"><h2 id="te-titulo"></h2><button class="ficha boton chico" id="te-cerrar" aria-label="Volver">✖️</button></div>
+  <p id="te-texto"></p>
+  <div id="te-album" class="desliza"></div>
+  <button class="grande" id="te-bajar"></button>
+</div>
+<div id="historia" data-panel="pausa" class="pantalla oculto">
+  <div class="cabeza"><h2>📖 La Gran Estrella</h2><button class="ficha boton chico" id="hi-cerrar" aria-label="Volver">✖️</button></div>
+  <div id="hi-estrella" aria-hidden="true"></div>
+  <p id="hi-texto"></p>
+  <div id="hi-lista" class="desliza"></div>
+  <button class="grande" id="hi-seguir"></button>
+</div>
+<div id="hoy" data-panel="pausa" class="pantalla oculto">
+  <div class="cabeza"><h2 id="ho-fecha"></h2><button class="ficha boton chico" id="ho-cerrar" aria-label="Volver">✖️</button></div>
+  <div id="ho-todo" class="desliza">
+    <section id="ho-dia"><em id="ho-reto-ico" aria-hidden="true"></em><div><small>El reto de hoy</small><b id="ho-reto"></b><span id="ho-que"></span><i id="ho-meta"></i></div><button class="grande" id="ho-jugar"></button></section>
+    <section id="ho-album"><b>🌟 Álbum de sellos</b><div id="ho-sellos"></div><small id="ho-sellos-t"></small></section>
+    <section id="ho-fiesta"></section>
+  </div>
+</div>
+<div id="menu" data-panel="pausa" class="pantalla oculto">
+  <div id="menu-casa">
+    <button class="destino" id="b-historia"><em>📖</em><b>Historia</b><small>Arma la Gran Estrella</small></button>
+    <button class="destino" id="b-hoy"><em>📅</em><b>Hoy</b><small id="n-hoy">¡Reto nuevo!</small></button>
+    <button class="destino" id="b-carreras"><em>🏁</em><b>Carreras</b><small>Corre y gana monedas</small></button>
+    <button class="destino" id="b-plano"><em>🗺️</em><b>Mapa</b><small>Concesionarios, talleres y más</small></button>
+    <button class="destino" id="b-retos"><em>🧩</em><b>Retos</b><small>Gana premios únicos<br><b id="mt-meta"></b></small></button>
+    <button class="destino" id="b-desafios"><em>🏅</em><b>Desafíos</b><small>Sube al podio y gana medallas</small></button>
+    <button class="destino" id="b-amigos"><em>👥</em><b>Amigos</b><small id="n-amigos">Jueguen juntos</small></button>
+    <button class="destino" id="b-casas"><em>🏠</em><b>Casas</b><small>Tu casa y tus carros</small></button>
+  </div>
+  <div class="fila">
+    <button class="ficha boton" id="b-niveles">⭐ Nivel 1</button>
+    <button class="ficha boton" id="b-atleta">📊 Mi muñeco</button>
+    <button class="ficha boton" id="b-fotos">📸 Fotos</button>
+    <button class="ficha boton" id="b-rescate">🛟 Volver a la calle</button>
+    <button class="ficha boton" id="b-config">⚙️ Configuración</button>
+    <button class="ficha boton" id="b-abandonar">✖️ Salir de la carrera</button>
+  </div>
+  <button class="grande" id="b-jugando">▶ Seguir jugando</button>
+</div>
+
+<div id="casas" data-panel="pausa" class="pantalla oculto">
+  <div class="cabeza"><h2>🏠 Casas</h2><b class="ficha">🪙 <span id="ca-monedas"></span></b><button class="ficha boton chico" id="ca-cerrar" aria-label="Volver">✖️</button></div>
+  <div id="ca-cuerpo"><div id="ca-lista" class="desliza"></div><div id="ca-detalle" class="desliza"></div></div>
+</div>
+
+<div id="decora" data-panel="pausa" class="oculto">
+  <canvas id="dc-lienzo" aria-label="Mueve los muebles con el dedo"></canvas>
+  <div id="dc-arriba"><b class="ficha">🪙 <span id="dc-monedas"></span></b><span id="dc-dice" role="status"></span><button class="grande" id="dc-listo">✅ LISTO</button></div>
+  <div id="dc-zoom"><button class="ficha boton chico" id="dc-mas" aria-label="Acercar">➕</button><button class="ficha boton chico" id="dc-menos" aria-label="Alejar">➖</button><button class="ficha boton chico" id="dc-lugar" aria-label="Ir al jardín o a la casa">🌳</button></div>
+  <div id="dc-elige" class="oculto"><button class="ficha boton" id="dc-gira">🔄 Girar</button><button class="ficha boton" id="dc-guarda">📦 Guardar</button></div>
+  <div id="dc-abajo"><div id="dc-grupos" class="desliza"></div><div id="dc-lista" class="desliza"></div></div>
+</div>
+
+<div id="inv-casa" data-panel="fijo" class="oculto" role="alertdialog" aria-labelledby="ic-texto">
+  <b id="ic-texto"></b>
+  <div class="fila"><button class="grande" id="ic-si">🏠 ¡Voy!</button><button class="grande claro" id="ic-no">Ahora no</button></div>
+</div>
+
+<div id="inv-amigo" class="oculto" role="alertdialog" aria-labelledby="am-texto">
+  <b id="am-texto"></b>
+  <div class="fila"><button class="grande" id="am-si">✅ Aceptar</button><button class="grande claro" id="am-no">✕ Rechazar</button><button class="ficha boton" id="am-luego">Después</button></div>
+</div>
+
+<div id="menu-carreras" data-panel="pausa" class="pantalla oculto">
+  <h2>🏁 Elige tu carrera</h2>
+  <div id="salas-abiertas" class="fila"></div>
+  <div id="especiales">
+  <button id="b-pro"><em>🏎️</em><span><b>FÓRMULA</b><small>Monoplazas en pistas reales: pits, llantas y campeonato</small></span></button>
+  <button id="b-gpf"><em>🌈</em><span><b>FANTASÍA</b><small>Rampas gigantes: ¡vuela y haz piruetas en el aire!</small></span></button>
+  <button id="b-gp"><em>🏆</em><span><b>GRAN PREMIO</b><small>Circuitos de verdad, con gradas y público</small></span></button>
+  <button id="b-mega"><em>🤸</em><span><b>MEGAPISTA</b><small>Una isla enorme para hacer trucos: rizos, cañón y más</small></span></button>
+  <button id="b-mias"><em>🎨</em><span><b>MIS PISTAS</b><small>Dibuja una pista con el dedo, córrela y compártela</small></span></button>
+  </div>
+  <div id="lista-carreras"></div>
+  <div class="fila"><button class="grande claro" id="b-cerrar">Volver</button><button class="ficha boton" id="b-tiempos">🏆 Mejores tiempos</button></div>
+</div>
+
+<div id="recuerdos" data-panel="pausa" class="pantalla oculto">
+  <div class="cabeza"><h2 id="re-titulo"></h2><button class="ficha boton chico" id="re-cerrar" aria-label="Volver">✖️</button></div>
+  <div id="re-arriba" class="fila"><button class="grande" id="re-foto">📸 Tomar una foto</button><button class="grande claro" id="re-repe">🎬 Repetir lo último</button></div>
+  <div id="re-cuerpo" class="desliza"></div>
+</div>
+<div id="camara" data-panel="pausa" class="oculto">
+  <canvas id="fo-dibujo" aria-label="Mueve la cámara con el dedo"></canvas><i id="fo-flash" aria-hidden="true"></i>
+  <button class="ficha boton chico" id="fo-cerrar" aria-label="Salir">✖️</button><b id="fo-dice" role="status">Mueve la cámara con el dedo</b><button class="ficha boton chico" id="fo-album" aria-label="Mi álbum">📒</button>
+  <div id="fo-zoom"><button class="ficha boton chico" id="fo-mas" aria-label="Acercar">➕</button><button class="ficha boton chico" id="fo-menos" aria-label="Alejar">➖</button></div>
+  <div id="fo-abajo"><button class="fo-op" id="fo-pose"><em></em><span></span></button><button class="fo-op" id="fo-marco"><em></em><span></span></button><button id="fo-tomar" aria-label="Tomar la foto">📸</button><button class="fo-op" id="fo-color"><em></em><span></span></button></div>
+</div>
+<div id="repe" data-panel="pausa" class="oculto">
+  <b id="rp-titulo"></b><button class="ficha boton chico" id="rp-cerrar" aria-label="Salir">✖️</button>
+  <div id="rp-fin" class="oculto"><button class="grande" id="rp-otra">🔁 Otra vez</button><button class="grande claro" id="rp-guardar">💾 Guardar video</button><button class="ficha boton" id="rp-seguir">▶ Seguir</button></div>
+  <div id="rp-abajo"><div id="rp-ritmo" role="group" aria-label="Velocidad"><button data-v="1">🐇 Normal</button><button data-v="0.5">🐢 Lenta</button><button data-v="0.22">🐌 Muy lenta</button></div><div class="barra"><i id="rp-barra"></i></div></div>
+</div>
+<div id="pistas" data-panel="pausa" class="pantalla oculto">
+  <div class="cabeza"><h2 id="pi-titulo"></h2><button class="ficha boton chico" id="pi-cerrar" aria-label="Volver">✖️</button></div>
+  <div id="pi-cuerpo" class="desliza"></div>
+</div>
+<div id="editor" data-panel="pausa" class="pantalla oculto">
+  <div id="ed-arriba"><button class="ficha boton chico" id="ed-salir" aria-label="Salir">✖️</button><div id="ed-pasos" role="group" aria-label="Pasos"></div><button class="ficha boton chico" id="ed-atras" aria-label="Deshacer">↩️</button><button class="grande" id="ed-guardar">💾 Guardar</button></div>
+  <p id="ed-dice" aria-live="polite"></p>
+  <div id="ed-zona"><canvas id="ed-lienzo" width="480" height="480" aria-label="Mapa de tu pista"></canvas><div id="ed-lado" class="desliza"></div></div>
+</div>
+
+<div id="gp" data-panel="pausa" class="pantalla oculto">
+  <div id="gp-arriba"><button class="ficha boton chico" id="gp-salir" aria-label="Salir">✖️</button><b id="gp-titulo"></b><div id="gp-pasos"></div><span class="ficha">🪙 <b id="gp-monedas"></b></span><b id="gp-reloj"></b></div>
+  <p id="gp-pista" aria-live="polite"></p>
+  <div id="gp-dif" role="group" aria-label="Dificultad de los rivales"></div>
+  <div id="gp-lista" class="desliza"></div>
+  <div id="gp-abajo"><button class="ficha boton" id="gp-tiempos">🏆 Tiempos</button><div id="gp-gente"></div><button class="grande" id="gp-listo"></button></div>
+</div>
+
+<div id="modo" data-panel="pausa" class="pantalla oculto">
+  <h2 id="m-titulo"></h2>
+  <div class="fila"><button class="grande" id="m-amigos">👥 Con amigos</button><button class="grande claro" id="m-solo">🤖 Yo solo</button></div>
+  <button class="ficha boton" id="m-cerrar">Volver</button>
+</div>
+
+<div id="sala" data-panel="pausa" class="pantalla oculto">
+  <h2 id="s-titulo"></h2>
+  <div class="fila" id="s-modos"><button class="ficha boton" data-m="equipo">🤝 En equipo</button><button class="ficha boton" data-m="versus">🏁 Cada uno por su lado</button></div>
+  <p id="s-explica"></p>
+  <div id="s-cajas"><div class="cajon"><b id="s-van">Van a correr</b><div id="s-lista" class="desliza"></div></div><div class="cajon"><b id="s-sub"></b><div id="s-invitar" class="desliza"></div></div></div>
+  <p id="s-espera"></p>
+  <div class="fila"><button class="grande" id="s-empezar">🏁 ¡EMPEZAR!</button><button class="grande claro" id="s-salir">Salir</button></div>
+</div>
+
+<div id="amigos" data-panel="pausa" class="pantalla oculto">
+  <h2>👥 Amigos</h2>
+  <div class="cajon"><div id="l-amigos" class="desliza"></div></div>
+  <p id="a-texto"></p>
+  <div class="fila"><button class="grande" id="a-familia">🎲 Juegos en familia</button><button class="grande" id="a-carreras">🏁 Carreras</button><button class="grande claro" id="a-cerrar">Pasear</button><button class="ficha boton" id="a-solo">Jugar solo</button></div>
+</div>
+
+<div id="retos" data-panel="pausa" class="pantalla oculto">
+  <div id="u-meta"><div><small id="u-que">Tu próximo carro único</small><b id="u-nombre"></b></div><div id="u-avance"><span id="u-cuenta"></span><i class="barra"><i id="u-barra"></i></i></div><button class="ficha boton" id="u-ver">👀 Verlo</button><button class="ficha boton chico" id="x-retos" aria-label="Volver">✖️</button></div>
+  <div class="fila" id="gr-retos"></div>
+  <div id="l-retos"></div>
+  <div class="fila" id="pie-retos"><b class="ficha" id="cofre-dia"></b><button class="ficha boton" id="b-refam">👨‍👩‍👧 En familia</button><button class="ficha boton" id="b-premios">🎁 Premios</button><button class="ficha boton" id="b-puntos">🏆 Puntos</button></div>
+</div>
+
+<div id="dialogo" data-panel="pausa" class="pantalla oculto" role="dialog" aria-labelledby="dg-nombre"><div class="hoja"><em id="dg-ico" aria-hidden="true"></em><div><b id="dg-nombre"></b><p id="dg-texto"></p></div><div id="dg-ops"></div></div></div>
+<div id="foto" data-panel="pausa" class="pantalla oculto"><h2>📸 ¡Qué foto tan linda!</h2><img id="ft-img" alt="Foto en grupo"><div class="fila"><a class="ficha boton" id="ft-guardar">💾 Guardar</a><button class="ficha boton" id="ft-cerrar">✖️ Cerrar</button></div></div>
+<b id="r-aviso" class="oculto" role="status"></b>
+<div id="premios" data-panel="pausa" class="pantalla oculto">
+  <div class="cabeza"><h2>🎁 Premios únicos</h2><button class="ficha boton chico" id="pr-cerrar" aria-label="Volver">✖️</button></div>
+  <div class="fila" id="pr-grupos"></div>
+  <p id="pr-texto"></p>
+  <div id="pr-lista" class="desliza rejilla"></div>
+</div>
+
+<div id="reto" data-panel="pausa" class="pantalla oculto">
+  <div class="hoja">
+    <div class="cabeza"><b id="q-titulo"></b><button class="ficha boton chico" id="q-cerrar" aria-label="Cerrar">✖️</button></div>
+    <div class="cuerpo"><div><p id="q-texto"></p><p id="q-pregunta"></p></div><div id="q-zona"></div></div>
+    <div class="fila"><b id="q-pie" aria-live="polite"></b><button class="grande claro oculto" id="q-otro">Otro</button><button class="grande oculto" id="q-seguir">Seguir</button></div>
+  </div>
+</div>
+
+<div id="llaves" data-panel="pausa" class="pantalla oculto">
+  <h2 id="ll-titulo">🔑 Mis carros</h2>
+  <p id="ll-texto"></p>
+  <div id="ll-lista" class="desliza rejilla"></div>
+  <div class="fila"><button class="grande claro" id="ll-cerrar">Volver</button><button class="ficha boton" id="ll-tienda">🚗 Ir al concesionario</button></div>
+</div>
+
+<div id="local" data-panel="pausa" class="pantalla oculto">
+  <div class="cabeza"><h2 id="l-titulo"></h2><span class="ficha">🪙 <b id="l-monedas"></b></span><button class="ficha boton chico" id="l-cerrar" aria-label="Salir">✖️</button></div>
+  <p id="l-texto" aria-live="polite"></p>
+  <div id="l-cosas" class="desliza rejilla"></div>
+</div>
+
+<div id="mimos" data-panel="libre" class="oculto">
+  <div class="cabeza"><b id="mi-nombre"></b><span id="mi-amor"></span><span>🪙 <b id="mi-monedas"></b></span><button class="ficha boton chico" id="mi-cerrar" aria-label="Volver">✖️</button></div>
+  <div class="fila"><button class="ficha boton" id="mi-trucos">🐾 Jugar y trucos</button><button class="ficha boton" id="mi-ropa">🎀 Ropa</button></div>
+  <p id="mi-texto" aria-live="polite"></p>
+  <div id="mi-lista" class="desliza"></div>
+</div>
+
+<div id="plano" data-panel="pausa" class="pantalla oculto">
+  <div id="p-marco"><canvas id="p-lienzo"></canvas><div id="p-botones"><button class="ficha boton chico" id="p-mas" aria-label="Acercar">➕</button><button class="ficha boton chico" id="p-menos" aria-label="Alejar">➖</button></div></div>
+  <div id="p-lado"><div class="cabeza"><b id="p-titulo"></b><button class="ficha boton chico" id="p-cerrar" aria-label="Cerrar el mapa">✖️</button></div><small>Toca un lugar y una flecha te lleva</small><div id="p-lista" class="desliza"></div></div>
+</div>
+
+<div id="viajes" data-panel="pausa" class="pantalla oculto">
+  <h2>✈️ ¿A dónde volamos?</h2>
+  <div id="l-viajes" class="desliza"></div>
+  <button class="ficha boton" id="v-cerrar">Volver</button>
+</div>
+
+<div id="vuelo"><div id="v-ico"></div><b id="v-texto"></b><i>✈️</i></div>
+
+<div id="gestos" class="oculto">
+  <div class="cabeza"><b>💬 Dilo con gestos</b><span>🪙 <b id="g-monedas"></b></span><button class="ficha boton chico" id="g-cerrar" aria-label="Cerrar">✖️</button></div>
+  <div id="g-tipos"></div>
+  <div class="desliza"><div id="g-lista"></div></div>
+</div>
+
+<div id="arresto"><div id="ar-cinta"><b>¡ARRESTADO!</b></div><div id="ar-viaje"><div id="ar-ciudad"></div><i>🚓</i><b>Rumbo a la cárcel…</b></div><div id="ar-libre">🔓 ¡LIBRE!</div></div>
+<div id="celda" class="oculto"><h2 id="c-titulo"></h2><p id="c-texto"></p><div id="c-amigos" class="oculto"></div><button class="grande" id="c-reto">🧩 Resolver un reto: ¡gratis!</button><button class="grande claro" id="c-pagar"></button></div>
+
+<div id="auxilio" class="oculto"><b id="au-texto"></b><button class="grande" id="au-si">🦸 ¡Pagar rescate!</button><button class="ficha boton" id="au-no">Ahora no</button></div>
+<div id="invitacion" class="oculto"><b id="i-texto"></b><button class="grande" id="i-si">¡VOY!</button><button class="ficha boton" id="i-no">Ahora no</button></div>
+
+<div id="tienda" data-panel="pausa" class="oculto">
+  <div id="t-arriba">
+    <div class="ficha">🪙 <b id="t-monedas">0</b></div>
+    <b id="t-lugar" class="ficha"></b>
+    <button class="ficha boton" id="t-cerrar" aria-label="Salir">✖️</button>
+  </div>
+  <button class="flecha" id="t-antes" aria-label="Carro anterior">◀</button>
+  <button class="flecha" id="t-despues" aria-label="Carro siguiente">▶</button>
+  <div id="t-panel">
+    <div id="t-datos">
+      <div id="t-cabeza"><b id="t-nombre"></b><div id="t-marca" class="oculto"></div></div>
+      <div id="t-barras"></div>
+      <div id="t-nivel"></div>
+    </div>
+    <div class="fila" id="t-botones">
+      <button class="grande" id="t-comprar"></button>
+      <button class="grande" id="t-usar">🚗 USAR</button>
+    </div>
+  </div>
+  <div id="t-lado" class="oculto">
+    <div id="t-grupos" class="desliza"></div>
+    <b id="t-titulo"></b>
+    <div id="t-lista" class="desliza"></div>
+    <div id="t-pie"><span id="t-accion"></span><button class="grande" id="t-comprar2"></button></div>
+  </div>
+</div>
+
+<!-- panel del taller y la ropa -->
+<div id="pro" data-panel="pausa" class="pantalla oculto">
+  <div id="pro-podio" aria-hidden="true"></div>
+  <h2 id="pro-titulo"></h2>
+  <p id="pro-texto"></p>
+  <div id="pro-lista" class="desliza"></div>
+  <div class="fila"><button class="grande" id="pro-si"></button><button class="grande claro" id="pro-no"></button></div>
+</div>
+
+<div id="resultado" data-panel="pausa" class="pantalla oculto">
+  <div id="r-medalla">🏆</div>
+  <h2 id="r-titulo"></h2>
+  <p id="r-texto"></p>
+  <p id="r-podio"></p>
+  <p id="r-ranking" aria-live="polite"></p>
+  <p id="r-amigos"></p>
+  <div class="fila">
+    <button class="grande" id="b-otra">🔁 Otra vez</button>
+    <button class="grande claro" id="b-seguir">Pasear</button>
+    <button class="ficha boton oculto" id="b-repe">🎬 Repetición</button>
+    <button class="ficha boton oculto" id="b-ranking">🏆 Ver tiempos</button>
+  </div>
+</div>
+
+<div id="libro" data-panel="pausa" class="pantalla oculto">
+  <div class="cabeza"><h2>📖 Libro de trucos</h2><b id="mg-marca"></b><button class="ficha boton chico" id="mg-cerrar" aria-label="Volver">✖️</button></div>
+  <p id="mg-fin"></p><p id="mg-sigue"></p>
+  <ol id="mg-lista" class="desliza"></ol>
+</div>
+
+<div id="familia" data-panel="pausa" class="pantalla oculto">
+  <div class="cabeza"><h2>🎲 Juegos en familia</h2><button class="ficha boton chico" id="fa-cerrar" aria-label="Volver">✖️</button></div>
+  <div class="fila" id="fa-grupos"></div>
+  <p id="fa-texto"></p>
+  <div id="fa-lista" class="desliza"></div>
+</div>
+
+<div id="trabajos" data-panel="pausa" class="pantalla oculto">
+  <div class="cabeza"><h2 id="tb-titulo"></h2><button class="ficha boton chico" id="tb-cerrar" aria-label="Cerrar">✖️</button></div>
+  <p id="tb-texto"></p>
+  <div id="tb-lista" class="desliza"></div>
+  <div id="tb-fin" class="fila oculto"><button class="grande" id="tb-otro">🔁 Otro turno</button><button class="ficha boton" id="tb-mas">💼 Otro trabajo</button><button class="ficha boton" id="tb-listo">Seguir paseando</button></div>
+</div>
+
+<div id="tarea" data-panel="pausa" class="pantalla oculto">
+  <div class="hoja desliza"><div class="quien"><em id="ta-ico"></em><b id="ta-quien"></b></div><p id="ta-texto"></p><div id="ta-zona"></div><b id="ta-pie" aria-live="polite"></b></div>
+</div>
+
+<div id="faena" data-panel="pausa" class="pantalla oculto">
+  <div class="cabeza"><em id="fn-ico"></em><div><b id="fn-titulo"></b><span id="fn-como"></span></div><b id="fn-dato"></b></div>
+  <div id="fn-tubo"><i id="fn-barra"></i></div>
+  <div id="fn-mesa"><canvas id="fn-lienzo"></canvas><div id="fn-fin" class="oculto" aria-live="polite"></div></div>
+</div>
+
+<div id="pesca" data-panel="pausa" class="pantalla oculto">
+  <canvas id="pe-lienzo" aria-label="El mar: toca para pescar"></canvas>
+  <div class="arriba"><button class="ficha boton chico" id="pe-libro" aria-label="Libro de pesca"></button><button class="ficha boton chico" id="pe-equipo" aria-label="Caña y carnada"></button><b id="pe-pedido"></b><button class="ficha boton chico" id="pe-salir" aria-label="Dejar de pescar">✖️</button></div>
+  <div class="abajo"><b id="pe-ayuda" aria-live="polite"></b><button class="grande" id="pe-boton"></button></div>
+  <div id="pe-hoja" class="oculto"></div>
+</div>
+
+<div id="niveles" data-panel="pausa" class="pantalla oculto">
+  <div class="cabeza"><b id="nv-escudo"></b><div><b id="nv-rango"></b><div class="tubo"><i id="nv-llena"></i></div><small id="nv-xp"></small></div><button class="grande" id="nv-regalo"></button><button class="ficha boton chico" id="nv-cerrar" aria-label="Volver">✖️</button></div>
+  <div id="nv-hojas"><button class="ficha boton" data-h="premios">🎁 Premios</button><button class="ficha boton" data-h="misiones">🎯 Misiones</button><button class="ficha boton" data-h="auras">✨ Auras</button><button class="ficha boton" data-h="como">📈 Cómo subo</button></div>
+  <div id="nv-lista"></div>
+</div>
+
+<div id="subiste" data-panel="pausa" class="pantalla oculto" role="alertdialog" aria-labelledby="sb-titulo">
+  <div id="sb-rayos"></div><div id="sb-papel"></div>
+  <div class="sb-lado"><div id="sb-escudo"><b id="sb-num"></b></div></div>
+  <div class="sb-lado"><b id="sb-titulo"></b><b id="sb-rango"></b><div id="sb-premios"></div><div class="fila"><button class="grande" id="sb-seguir">▶ ¡Genial!</button><button class="grande claro" id="sb-poner"></button></div></div>
+</div>
+
+<div id="nv-asoma" aria-hidden="true"><b id="nv-num"></b><div class="tubo"><i id="nv-barra"></i></div><small id="nv-mas"></small></div>
+<b id="nv-cinta" aria-live="polite"></b>
+
+<div id="retofam" data-panel="pausa" class="pantalla oculto">
+  <div class="hoja">
+    <div class="cabeza"><b id="rf-titulo"></b><b id="rf-reloj"></b><button class="ficha boton chico" id="rf-salir" aria-label="Salir del reto">✖️</button></div>
+    <div id="rf-marca"></div>
+    <div class="cuerpo"><div><p id="rf-texto"></p><p id="rf-pregunta"></p></div><div><div id="rf-zona"></div><div id="rf-gente"></div></div></div>
+    <b id="rf-pie" aria-live="polite"></b>
+  </div>
+</div>
+
+<div id="mesaj" data-panel="pausa" class="pantalla oculto">
+  <div class="hoja">
+    <div class="cabeza"><b id="ms-titulo"></b><b id="ms-reloj"></b><button class="ficha boton chico" id="ms-salir" aria-label="Salir del juego">✖️</button></div>
+    <div id="ms-gente"></div><div id="ms-extra"></div><p id="ms-dice" aria-live="polite"></p><div id="ms-tabla"></div><div id="ms-botones"></div>
+  </div>
+</div>
+
+<div id="desafios" data-panel="pausa" class="pantalla oculto">
+  <div class="cabeza"><h2>🏅 Desafíos</h2><div id="de-corona"></div><button class="ficha boton chico" id="de-cerrar" aria-label="Volver">✖️</button></div>
+  <p id="de-texto"></p>
+  <div id="de-lista" class="desliza"></div>
+</div>
+
+<div id="atleta" data-panel="pausa" class="pantalla oculto">
+  <div class="cabeza"><h2 id="at-titulo"></h2><button class="ficha boton chico" id="at-cerrar" aria-label="Volver">✖️</button></div>
+  <button class="grande" id="at-crear">🎨 Cambiar cómo me veo</button>
+  <p id="at-texto"></p>
+  <div id="at-lista" class="desliza"></div>
+</div>
+
+<div id="creador" data-panel="pausa" class="oculto">
+  <div id="cr-gira" aria-label="Desliza para girar tu muñeco"></div>
+  <span id="cr-dice" role="status"></span>
+  <div id="cr-arriba"><button class="ficha boton" id="cr-azar">🎲 Al azar</button><button class="ficha boton" id="cr-antes">↩️ Como estaba</button><button class="grande" id="cr-listo">✅ LISTO</button></div>
+  <div id="cr-lado"><div id="cr-grupos" class="desliza"></div><div id="cr-lista" class="desliza"></div></div>
+</div>
+
+<div id="ring" data-panel="pausa" class="pantalla oculto">
+  <div class="cabeza"><h2>🥊 El ring</h2><button class="ficha boton chico" id="ri-cerrar" aria-label="Volver">✖️</button></div>
+  <p id="ri-texto"></p>
+  <div id="ri-cintas"></div>
+  <div id="ri-lista" class="desliza"></div>
+</div>
+
+<div id="pruebas" data-panel="pausa" class="pantalla oculto">
+  <div class="cabeza"><h2>🏆 El Gran Torneo</h2><button class="ficha boton chico" id="pu-cerrar" aria-label="Volver">✖️</button></div>
+  <p id="pu-texto"></p>
+  <div id="pu-lista" class="desliza"></div>
+</div>
+
+<div id="torneo" data-panel="libre" class="oculto">
+  <div id="tn-arriba"><b id="tn-titulo"></b><b id="tn-reloj"></b><b id="tn-vivos"></b><button class="ficha boton chico" id="tn-salir" aria-label="Salir del torneo">✖️</button></div>
+  <b id="tn-dato" class="oculto" aria-live="polite"></b>
+  <div id="tn-mesa" class="oculto"></div>
+  <div id="tn-mira" class="oculto"></div>
+  <div id="tn-carta" class="oculto"></div>
+</div>
+
+<div id="trivia" data-panel="pausa" class="pantalla oculto">
+  <div class="cabeza"><h2>💡 Gran Trivia</h2><button class="ficha boton chico" id="tv-cerrar" aria-label="Volver">✖️</button></div>
+  <p id="tv-texto"></p>
+  <div id="tv-lista" class="desliza"></div>
+  <div class="fila"><button class="grande" id="tv-solo">▶ Jugar solo</button><button class="grande claro" id="tv-amigos">👥 Con amigos</button></div>
+</div>
+
+<div id="olimpo" data-panel="pausa" class="oculto">
+  <div id="ol-arriba"><b id="ol-titulo"></b><b id="ol-reloj"></b><button class="ficha boton chico" id="ol-salir" aria-label="Salir del desafío">✖️</button></div>
+  <div id="ol-gente"></div>
+  <b id="ol-dato" aria-live="polite"></b>
+  <div id="ol-zona"></div>
+  <div id="ol-botones"></div>
+  <div id="ol-carta" class="oculto"></div>
+  <b id="ol-vivo" aria-live="off"></b>
+  <b id="ol-grito" aria-live="assertive"></b>
+</div>
+
+<div id="fin-caza" data-panel="pausa" class="pantalla oculto">
+  <h2 id="cz-titulo"></h2>
+  <ol id="cz-lista"></ol><p id="cz-premio"></p>
+  <div class="fila"><button class="grande" id="cz-otra">🔁 Otra vez</button><button class="ficha boton" id="cz-otro">🎲 Otro juego</button><button class="ficha boton" id="cz-cerrar">Seguir paseando</button></div>
+</div>
+
+<div id="gasolina" class="oculto" role="status">
+  <div id="gs-tanque"><i id="gs-nivel"></i><b id="gs-n"></b></div>
+  <div id="gs-lado"><strong>⛽ Llenando</strong><span id="gs-paga"></span><small>👆 Toca para ir más rápido</small></div>
+</div>
+
+<div id="config" data-panel="pausa" class="pantalla oculto">
+  <div class="cabeza"><h2>⚙️ Configuración</h2><button class="ficha boton" id="b-papas">👨‍👩‍👧 Para papás</button><button class="ficha boton chico" id="cf-cerrar" aria-label="Volver">✖️</button></div>
+  <div id="cf-lista" class="desliza"></div>
+</div>
+
+<div id="papas" data-panel="pausa" class="pantalla oculto">
+  <div class="cabeza"><h2>👨‍👩‍👧 Para papás</h2><button class="ficha boton chico" id="pa-cerrar" aria-label="Volver">✖️</button></div>
+  <div id="pa-cuerpo" class="desliza"></div>
+</div>
+
+<div id="ranking" data-panel="pausa" class="pantalla oculto">
+  <div class="cabeza"><h2 id="rk-cabeza">🏆 Mejores tiempos</h2><button class="ficha boton chico" id="rk-cerrar" aria-label="Volver">✖️</button></div>
+  <div id="rk-cuerpo"><div id="rk-pistas" class="desliza"></div><div id="rk-hoja"><b id="rk-titulo"></b><ol id="rk-lista" class="desliza"></ol></div></div>
+</div>
+
+<script src="js/bolsillo.js"></script>
+<script src="js/three.min.js"></script>
+<script src="js/dedos.js"></script>
+<script src="js/graficos.js"></script>
+<script src="js/sonido.js"></script>
+<script src="js/modelos.js"></script>
+<script src="js/cuerpo.js"></script>
+<script src="js/creativos.js"></script>
+<script src="js/flota.js"></script>
+<script src="js/bicis.js"></script>
+<script src="js/barcos.js"></script>
+<script src="js/aviones.js"></script>
+<script src="js/monoplazas.js"></script>
+<script src="js/marcas.js"></script>
+<script src="js/carroceria.js"></script>
+<script src="js/ciudad.js"></script>
+<script src="js/mascotas.js"></script>
+<script src="js/ropa.js"></script>
+<script src="js/moda.js"></script>
+<script src="js/economia.js"></script>
+<script src="js/tienda.js"></script>
+<script src="js/premios.js"></script>
+<script src="js/maestria.js"></script>
+<script src="js/niveles.js"></script>
+<script src="js/medallas.js"></script>
+<script src="js/mimos.js"></script>
+<script src="js/musica.js"></script>
+<script src="js/emisoras.js"></script>
+<script src="js/disco.js"></script>
+<script src="js/talleres.js"></script>
+<script src="js/gasolina.js"></script>
+<script src="js/faenas.js"></script>
+<script src="js/oficios.js"></script>
+<script src="js/trabajos.js"></script>
+<script src="js/atleta.js"></script>
+<script src="js/lugares.js"></script>
+<script src="js/energia.js"></script>
+<script src="js/acrobacias.js"></script>
+<script src="js/pilotos.js"></script>
+<script src="js/fases.js"></script>
+<script src="js/reglas.js"></script>
+<script src="js/robots.js"></script>
+<script src="js/mesa.js"></script>
+<script src="js/fiesta.js"></script>
+<script src="js/fiestamas.js"></script>
+<script src="js/mesamas.js"></script>
+<script src="js/desafios.js"></script>
+<script src="js/combate.js"></script>
+<script src="js/preguntas.js"></script>
+<script src="js/trivia.js"></script>
+<script src="js/torneo.js"></script>
+<script src="js/fantasia.js"></script>
+<script src="js/epicas.js"></script>
+<script src="js/pistaspro.js"></script>
+<script src="js/trazo.js"></script>
+<script src="js/circuitos.js"></script>
+<script src="js/megapista.js"></script>
+<script src="js/isla.js"></script>
+<script src="js/casas.js"></script>
+<script src="js/muebles.js"></script>
+<script src="js/decora.js"></script>
+<script src="js/dialogo.js"></script>
+<script src="js/aldea.js"></script>
+<script src="js/navidad.js"></script>
+<script src="js/valle.js"></script>
+<script src="js/ruedas.js"></script>
+<script src="js/cielo.js"></script>
+<script src="js/misterio.js"></script>
+<script src="js/mapas.js"></script>
+<script src="js/banda.js"></script>
+<script src="js/patio.js"></script>
+<script src="js/pruebasmas.js"></script>
+<script src="js/pruebas3d.js"></script>
+<script src="js/pesca.js"></script>
+<script src="js/ranking.js"></script>
+<script src="js/granpremio.js"></script>
+<script src="js/manejo.js"></script>
+<script src="js/formula.js"></script>
+<script src="js/amistad.js"></script>
+<script src="js/red.js"></script>
+<script src="js/puntos.js"></script>
+<script src="js/juegos.js"></script>
+<script src="js/juegosmas.js"></script>
+<script src="js/corazon.js"></script>
+<script src="js/aprende.js"></script>
+<script src="js/retos.js"></script>
+<script src="js/retosfamilia.js"></script>
+<script src="js/mesavista.js"></script>
+<script src="js/fiestavista.js"></script>
+<script src="js/fiestamasvista.js"></script>
+<script src="js/mesamasvista.js"></script>
+<script src="js/mesasolo.js"></script>
+<script src="js/estadio.js"></script>
+<script src="js/olimpo.js"></script>
+<script src="js/dojo.js"></script>
+<script src="js/duelo.js"></script>
+<script src="js/policia.js"></script>
+<script src="js/gestos.js"></script>
+<script src="js/empujables.js"></script>
+<script src="js/tropiezos.js"></script>
+<script src="js/parque.js"></script>
+<script src="js/motor.js"></script>
+<script src="js/paneles.js"></script>
+<script src="js/rejilla.js"></script>
+<script src="js/estado.js"></script>
+<script src="js/escena.js"></script>
+<script src="js/guia.js"></script>
+<script src="js/clima.js"></script>
+<script src="js/efectos.js"></script>
+<script src="js/calidad.js"></script>
+<script src="js/vehiculos.js"></script>
+<script src="js/fisica.js"></script>
+<script src="js/trafico.js"></script>
+<script src="js/gente.js"></script>
+<script src="js/monedas.js"></script>
+<script src="js/carreras.js"></script>
+<script src="js/peaton.js"></script>
+<script src="js/camara.js"></script>
+<script src="js/mapa.js"></script>
+<script src="js/pantalla.js"></script>
+<script src="js/cuenta.js"></script>
+<script src="js/refugios.js"></script>
+<script src="js/viajes.js"></script>
+<script src="js/garaje.js"></script>
+<script src="js/prestar.js"></script>
+<script src="js/cine.js"></script>
+<script src="js/mision.js"></script>
+<script src="js/historia.js"></script>
+<script src="js/diario.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/recuerdos.js"></script>
+<script src="js/zoom.js"></script>
+<script src="js/buceo.js"></script>
+<script src="js/dinos.js"></script>
+<script src="js/fosiles.js"></script>
+<script src="js/autodromo.js"></script>
+<script src="js/exhibicion.js"></script>
+<script src="js/colorear.js"></script>
+<script src="js/concurso.js"></script>
+<script src="js/robotsvista.js"></script>
+<script src="js/familiamas.js"></script><script src="js/familia.js"></script>
+<script src="js/rescate.js"></script>
+<script src="js/eventos.js"></script>
+<script src="js/papas.js"></script>
+<script src="js/creador.js"></script>
+<script src="js/config.js"></script>
+<script src="js/juego.js"></script>
+</body>
+</html>
