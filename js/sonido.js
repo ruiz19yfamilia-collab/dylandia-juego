@@ -2,8 +2,23 @@
 const Sonido = (() => {
   let sirenaVol, ctx, salida, salidaM, fuerza = 1, fuerzaM = 1, motor, motorVol, filtro, derrape, ruidoBuf;
 
+  // El iPhone calla la página de dos formas: con el interruptor de silencio (aunque el volumen esté arriba) y al volver de otra aplicación, hasta que haya un toque.
+  // Por eso se le pide sonar como un video, se deja andando una pista callada, y cada toque revisa que el sonido siga despierto
+  const IPHONE = /iP(hone|ad|od)/.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let callada = null, lejos = false;
+  function pistaCallada() {
+    const n = 4000, v = new DataView(new ArrayBuffer(44 + n * 2)), pon = (i, t) => [...t].forEach((c, k) => v.setUint8(i + k, c.charCodeAt(0))); pon(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); pon(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 16000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); pon(36, 'data'); v.setUint32(40, n * 2, true);
+    const a = new Audio(URL.createObjectURL(new Blob([v.buffer], { type: 'audio/wav' }))); a.loop = true; a.setAttribute('playsinline', ''); a.setAttribute('x-webkit-airplay', 'deny'); a.disableRemotePlayback = true; return a;
+  }
+  const seguro = p => { if (p && p.catch) p.catch(() => {}); };
+  function despierta() {
+    if (!ctx || lejos) return; if (ctx.state !== 'running') seguro(ctx.resume()); if (!IPHONE) return; if (!fuerza && !fuerzaM) { if (callada) callada.pause(); return; } // sin volumen no se le quita la música a nadie
+    try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch (e) {} if (!callada) callada = pistaCallada(); if (callada.paused) seguro(callada.play());
+  }
+  if (typeof addEventListener === 'function') for (const n of ['touchend', 'pointerup', 'click', 'keydown']) addEventListener(n, despierta, { capture: true, passive: true });
+
   function iniciar() {
-    if (ctx) { ctx.resume(); return; }
+    if (ctx) { despierta(); return; }
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     ctx = new AC();
@@ -25,7 +40,7 @@ const Sonido = (() => {
     const s = ctx.createBufferSource(); s.buffer = ruidoBuf; s.loop = true;
     const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1500; f.Q.value = 3;
     derrape = ctx.createGain(); derrape.gain.value = 0;
-    s.connect(f); f.connect(derrape); derrape.connect(salida); s.start();
+    s.connect(f); f.connect(derrape); derrape.connect(salida); s.start(); despierta();
   }
 
   function nota(frec, dur, tipo = 'square', vol = 0.15, retraso = 0, hasta = frec) {
@@ -53,7 +68,7 @@ const Sonido = (() => {
     // De 0 a 1: efectos y música (los cambia Configuración)
     volumenes(e, m) { fuerza = e; fuerzaM = m; if (salida) { salida.gain.value = .5 * e; salidaM.gain.value = .5 * m; } },
     audio: () => ctx && { ctx, salida: salidaM }, // para musica.js
-    pausar(v) { if (ctx) v ? ctx.suspend() : ctx.resume(); },
+    pausar(v) { lejos = v; if (!ctx) return; if (v) { seguro(ctx.suspend()); if (callada) callada.pause(); } else despierta(); },
     // rev: 0..1, patina: 0..1
     motor(encendido, rev, patina, agudo) { // agudo: los monoplazas suenan más finito y con más cambios
       if (!ctx) return;
