@@ -151,7 +151,7 @@ const Policia = (() => {
       const reja = new THREE.Mesh(juntar(b), matCarro); reja.position.z = 2.2; s.add(reja); const guardia = crearAgente(); guardia.position.set(2.7, 0, 2.9); guardia.rotation.y = -.5; s.add(guardia); const amigo = crearMascota('michi'); amigo.position.set(2.2, 1.2 + (amigo.userData.alto || 0), -1.9); amigo.rotation.y = -.4; s.add(amigo);
       celda = { s, c, reja, guardia, amigo };
     }
-    if (celda.yo) celda.s.remove(celda.yo); celda.yo = Ropa.crear({ ...J.guardado.look, camisa: 'rayas', disfraz: 'nada' }); celda.yo.position.set(-.5, 0, -.6); celda.s.add(celda.yo); celda.reja.position.y = 6;
+    if (celda.yo) celda.s.remove(celda.yo); celda.yo = Ropa.crear({ ...J.guardado.look, camisa: 'rayas', vestido: 'nada', disfraz: 'nada' }); celda.yo.position.set(-.5, 0, -.6); celda.s.add(celda.yo); celda.reja.position.y = 6;
   }
   function pintar(render, dt) {
     const C = celda, V = preso, t = V.t, w = innerWidth, h = innerHeight;

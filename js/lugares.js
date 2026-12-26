@@ -56,8 +56,8 @@ const Lugares = (() => {
     { // ---------- Plaza de Compras ----------
       const [x, z] = centro(LUGARES.comercio.cuadra), y = .2; LUGARES.comercio.x = x; LUGARES.comercio.z = z;
       malla([caja(43, .08, 43, 0, .04, 0, 0xf6e7cf), cil(8, 8, .1, 0, .08, 0, 0xffc9d6, 40), cil(6.6, 6.6, .12, 0, .09, 0, 0xfffaf0, 40), ...luces(-20, 20, -5, 0), ...luces(-20, 20, 5, 0)], x, y, z);
-      local(x - 13, z - 15, 1, y, { tipo: 'ropa', nombre: 'Ropa', ico: '👕', color: 0x3a86ff, grupos: ['conjunto', 'camisa', 'pantalon', 'zapato', 'espalda'] }); local(x + 11, z - 15, 1, y, { tipo: 'ropa', nombre: 'Disfraces', ico: '🎭', color: 0x9b5de5, grupos: ['disfraz', 'cabeza', 'lentes', 'pintura'] });
-      local(x - 13, z + 15, -1, y, { tipo: 'ropa', nombre: 'Peluquería', ico: '💇', color: 0xff70a6, grupos: ['peinado', 'pelo', 'pintura', 'piel'] }); local(x + 11, z + 15, -1, y, { tipo: 'juguetes', nombre: 'Juguetería', ico: '🧸', color: 0xff8c42 });
+      local(x - 13, z - 15, 1, y, { tipo: 'ropa', nombre: 'Ropa', ico: '👕', color: 0x3a86ff, grupos: ['conjunto', 'vestido', 'camisa', 'pantalon', 'zapato', 'espalda'] }); local(x + 11, z - 15, 1, y, { tipo: 'ropa', nombre: 'Disfraces', ico: '🎭', color: 0x9b5de5, grupos: ['disfraz', 'cabeza', 'lentes', 'pintura'] });
+      local(x - 13, z + 15, -1, y, { tipo: 'ropa', nombre: 'Peluquería', ico: '💇', color: 0xff70a6, grupos: ['peinado', 'pelo', 'cabeza', 'pintura', 'piel'] }); local(x + 11, z + 15, -1, y, { tipo: 'juguetes', nombre: 'Juguetería', ico: '🧸', color: 0xff8c42 });
       mesa(x - 9, z, y, 0xee4266); mesa(x + 9, z, y, 0x2fbf71); mesa(x, z - 5.5, y, 0xffd23f); mesa(x, z + 5.5, y, 0x3a86ff); for (const [a, b] of [[-21, 0], [21, 0], [-1, -21], [-1, 21]]) H.arbol(x + a, z + b, 1.1);
     }
     { // ---------- Mirador: un edificio con restaurante, ropa y trampolín en la cima ----------
@@ -94,7 +94,7 @@ const Lugares = (() => {
       const X = PLAYA.x, Z0 = PLAYA.z0, Z1 = PLAYA.z1, zc = (Z0 + Z1) / 2; LUGARES.playa.x = 0; LUGARES.playa.z = Z0 + 34;
       const arena = new THREE.Mesh(new THREE.BoxGeometry(X * 2 + 8, 2, Z1 - Z0 + 4), new THREE.MeshLambertMaterial({ color: T.arena, map: G.grano(.16, 30, 12) })); arena.position.set(0, -1.05, zc + 2); arena.receiveShadow = true; g.add(arena);
       const espuma = new THREE.Mesh(new THREE.PlaneGeometry(X * 2 + 20, Z1 - Z0 + 16), new THREE.MeshBasicMaterial({ color: T.noche ? 0x6d86d8 : 0xffffff, transparent: true, opacity: .45 })); espuma.rotation.x = -Math.PI / 2; espuma.position.set(0, -.95, zc + 2); g.add(espuma);
-      const y = 0; local(-38, Z0 + 14, 1, y, { tipo: 'comida', carta: 'helados', nombre: 'Heladería', ico: '🍦', color: 0xff70a6 }); local(-14, Z0 + 14, 1, y, { tipo: 'comida', carta: 'mar', nombre: 'Sabor a Mar', ico: '🦞', color: 0x00a6b8 }); local(20, Z0 + 14, 1, y, { tipo: 'ropa', nombre: 'Moda de playa', ico: '🩳', color: 0xff8c42, grupos: ['pantalon', 'lentes', 'cabeza', 'camisa'] });
+      const y = 0; local(-38, Z0 + 14, 1, y, { tipo: 'comida', carta: 'helados', nombre: 'Heladería', ico: '🍦', color: 0xff70a6 }); local(-14, Z0 + 14, 1, y, { tipo: 'comida', carta: 'mar', nombre: 'Sabor a Mar', ico: '🦞', color: 0x00a6b8 }); local(20, Z0 + 14, 1, y, { tipo: 'ropa', nombre: 'Moda de playa', ico: '🩳', color: 0xff8c42, grupos: ['vestido', 'pantalon', 'lentes', 'cabeza', 'camisa', 'zapato'] });
       mesa(-44, Z0 + 26, y, 0xff70a6); mesa(-34, Z0 + 26, y, 0xffffff); mesa(-18, Z0 + 26, y, 0x00bbc9); mesa(-8, Z0 + 26, y, 0xffd23f);
       // Toallas con sombrilla frente al mar
       for (let k = 0; k < 7; k++) { const x = -52 + k * 12, z = Z1 - 14 + (k % 2) * 4, c = [0xee4266, 0x3a86ff, 0xffd23f, 0x2fbf71][k % 4]; malla([caja(1.6, .06, 3, 0, .03, 0, c), caja(1.62, .07, .4, 0, .03, .9, 0xffffff), cil(.07, .09, 3, 1.4, 1.5, -.8, 0xffffff, 6), { g: new THREE.ConeGeometry(2, .8, 8), p: [1.4, 3.1, -.8], c }], x, y, z); sillas.push({ x, z: z - .5, y: y + .12, a: 0 }); }

@@ -3,6 +3,7 @@
 const PREMIO = -1; // en vez de precio: no se vende, se gana con los retos (premios.js)
 const ROPA = {
   disfraz: { icono: '🦸', nombre: 'Disfraces', base: 'nada', cosas: [['nada', 'Sin disfraz', 0, '🚫']] }, // moda.js
+  vestido: { icono: '👗', nombre: 'Vestidos', base: 'nada', cosas: [['nada', 'Sin vestido', 0, '🚫']] }, // estilo.js. Con vestido no se ven la camisa ni el pantalón
   pintura: { icono: '🖌️', nombre: 'Pintura de cara', base: 'nada', cosas: [['nada', 'Sin nada', 0, '🚫']] }, // moda.js
   cabeza: { icono: '🧢', nombre: 'Cabeza', base: 'gorra-roja', cosas: [
     ['nada', 'Sin nada', 0, '🚫'], ['gorra-roja', 'Gorra roja', 0, '🧢'], ['gorra-azul', 'Gorra azul', 15, '🧢'], ['gorra-atras', 'Gorra al revés', 20, '🔄'], ['lana', 'Gorro de lana', 20, '🧶'],
@@ -15,11 +16,11 @@ const ROPA = {
   pelo: { icono: '🎨', nombre: 'Color de pelo', base: 'cafe', cosas: [['cafe', 'Café', 0, 0x4a2e1f], ['negro', 'Negro', 0, 0x1d1a1e], ['rubio', 'Rubio', 0, 0xe8b84c], ['rojizo', 'Rojizo', 0, 0xc4552d], ['azul', 'Azul', 0, 0x2f7bff], ['verde', 'Verde', 0, 0x3ac45a], ['rosa', 'Rosa', 0, 0xff6fb0], ['morado', 'Morado', 0, 0x8f4fe8]] },
   piel: { icono: '😊', nombre: 'Piel', base: 'c', cosas: [['a', 'Tono 1', 0, 0xffdfc4], ['c', 'Tono 2', 0, 0xf2c39b], ['d', 'Tono 3', 0, 0xd99e6c], ['e', 'Tono 4', 0, 0xb0713f], ['f', 'Tono 5', 0, 0x7c4a2b], ['g', 'Tono 6', 0, 0x54311f], ['v', 'Extraterrestre', 60, 0x7ddb6a], ['z', 'Robot', 80, 0xb4c3d6]] },
   lentes: { icono: '😎', nombre: 'Cara', base: 'nada', cosas: [['nada', 'Sin nada', 0, '🚫'], ['sol', 'Gafas de sol', 20, '🕶️'], ['redondas', 'Gafas redondas', 20, '👓'], ['bigote', 'Bigote', 25, '🥸'], ['parche', 'Parche pirata', 30, '🏴‍☠️'], ['antifaz', 'Antifaz', 40, '🦸'], ['payaso', 'Nariz de payaso', 25, '🤡'], ['visor', 'Visor del futuro', 100, '🤖'], ['tresd', 'Gafas 3D', 30, '🎬'], ['corazon', 'Gafas de corazón', 40, '😍'], ['barba', 'Barba larga', 45, '🧔'], ['buceo', 'Careta de buceo', 60, '🤿']] },
-  camisa: { icono: '👕', nombre: 'Camisa', base: 'amarilla', cosas: [
+  camisa: { icono: '👕', nombre: 'Camisas y blusas', base: 'amarilla', cosas: [
     ['amarilla', 'Amarilla', 0, 0xffd23f], ['roja', 'Roja', 10, 0xee4266], ['azul', 'Azul', 10, 0x3a86ff], ['verde', 'Verde', 10, 0x2fbf71], ['negra', 'Negra', 10, 0x2b2e3a], ['diez', 'Fútbol 10', 25, '⚽'], ['rayas', 'De rayas', 25, '🦓'], ['estrella', 'Estrella', 30, '⭐'],
     ['dino', 'Dinosaurio', 35, '🦖'], ['pizza', 'Pizza', 35, '🍕'], ['cohete', 'Cohete', 40, '🚀'], ['fuego', 'Fuego', 50, '🔥'], ['piloto', 'Piloto', 80, '🏁'], ['heroe', 'Superhéroe', 100, '⚡'], ['traje', 'Elegante', 120, '🤵'], ['astro', 'Astronauta', 150, '🧑‍🚀'], ['oro', 'De oro', 300, 0xd99a00],
     ['morada', 'Morada', 10, 0x8f4fe8], ['naranja', 'Naranja', 10, 0xff8c42], ['corazon', 'Corazón', 25, '❤️'], ['gatito', 'Gatito', 30, '🐱'], ['panda', 'Panda', 30, '🐼'], ['musica', 'Música', 35, '🎵'], ['arcoiris', 'Arcoíris', 40, '🌈'], ['unicornio', 'Unicornio', 45, '🦄'], ['marinero', 'Marinero', 60, '⚓'], ['galaxia', 'Galaxia', 90, '🪐'], ['ninja', 'Ninja', 130, '🥷'], ['campeon', 'Campeón', 180, '🥇'], ['diamante', 'De diamante', 600, '💎'], ['genio', 'De genio', PREMIO, '🧠'], ['leyenda', 'De leyenda', PREMIO, '🏆'] ] },
-  pantalon: { icono: '👖', nombre: 'Pantalón', base: 'azul', cosas: [['azul', 'Azul', 0, 0x3a5fa8], ['negro', 'Negro', 10, 0x2b2e3a], ['rojo', 'Rojo', 10, 0xc93756], ['cafe', 'Café', 10, 0x8a5f3c], ['corto-verde', 'Corto verde', 15, '🩳'], ['corto-playa', 'De playa', 20, '🏖️'], ['piloto', 'Piloto', 50, '🏁'], ['astro', 'Astronauta', 80, '🧑‍🚀'], ['oro', 'De oro', 200, 0xd99a00], ['blanco', 'Blanco', 10, 0xf4f1e8], ['morado', 'Morado', 10, 0x7a3fd0], ['corto-rojo', 'Corto rojo', 15, '🩳'], ['marinero', 'Marinero', 40, '⚓'], ['ninja', 'Ninja', 70, '🥷'], ['galaxia', 'Galaxia', 90, '🪐'], ['diamante', 'De diamante', 400, '💎']] },
+  pantalon: { icono: '👖', nombre: 'Pantalones y faldas', base: 'azul', cosas: [['azul', 'Azul', 0, 0x3a5fa8], ['negro', 'Negro', 10, 0x2b2e3a], ['rojo', 'Rojo', 10, 0xc93756], ['cafe', 'Café', 10, 0x8a5f3c], ['corto-verde', 'Corto verde', 15, '🩳'], ['corto-playa', 'De playa', 20, '🏖️'], ['piloto', 'Piloto', 50, '🏁'], ['astro', 'Astronauta', 80, '🧑‍🚀'], ['oro', 'De oro', 200, 0xd99a00], ['blanco', 'Blanco', 10, 0xf4f1e8], ['morado', 'Morado', 10, 0x7a3fd0], ['corto-rojo', 'Corto rojo', 15, '🩳'], ['marinero', 'Marinero', 40, '⚓'], ['ninja', 'Ninja', 70, '🥷'], ['galaxia', 'Galaxia', 90, '🪐'], ['diamante', 'De diamante', 400, '💎']] },
   zapato: { icono: '👟', nombre: 'Zapatos', base: 'blancos', cosas: [['blancos', 'Blancos', 0, 0xffffff], ['rojos', 'Rojos', 10, 0xee4266], ['negros', 'Negros', 10, 0x2b2e3a], ['verdes', 'Neón', 20, 0x7dff4a], ['botas', 'Botas', 35, '🥾'], ['patas', 'Patas de dino', 60, '🦖'], ['luna', 'Botas lunares', 80, '🌙'], ['oro', 'De oro', 150, 0xd99a00], ['azules', 'Azules', 10, 0x3a86ff], ['rosados', 'Rosados', 10, 0xff70a6], ['lluvia', 'Botas de lluvia', 40, '☔'], ['fuego', 'De fuego', 70, '🔥'], ['ninja', 'Ninja', 70, '🥷'], ['diamante', 'De diamante', 300, '💎']] },
   espalda: { icono: '🎒', nombre: 'Espalda', base: 'azul', cosas: [['nada', 'Sin nada', 0, '🚫'], ['azul', 'Mochila azul', 0, '🎒'], ['roja', 'Mochila roja', 15, '🎒'], ['capa', 'Capa roja', 60, '🦸'], ['capa-mago', 'Capa de mago', 80, '🧙'], ['guitarra', 'Guitarra', 90, '🎸'], ['tortuga', 'Caparazón', 100, '🐢'], ['cola', 'Cola de dino', 100, '🦖'], ['alas', 'Alas', 180, '🪽'], ['jet', 'Mochila cohete', 250, '🚀'], ['osito', 'Mochila osito', 70, '🧸'], ['globos', 'Globos', 120, '🎈'], ['abeja', 'Alas de abeja', 130, '🐝'], ['mariposa', 'Alas de mariposa', 220, '🦋'], ['capa-oro', 'Capa de oro', 400, '👑'], ['dragon', 'Alas de dragón', 700, '🐉'], ['arcoiris', 'Alas arcoíris', PREMIO, '🌈']] }
 };
@@ -73,6 +74,7 @@ const Ropa = (() => {
       melena: c => [casquete(c, ladera(1.93, 1.6, 1.42), .04, .012), mechon(c, [[-.05, 2.025, .06], [.1, 2.0, .21], [.25, 1.89, .21], [.3, 1.74, .13]], .06), mechon(c, [[-.05, 2.02, .06], [-.17, 1.97, .19], [-.28, 1.83, .15]], .06), ...[-1.35, -1, -.6, -.2, .2, .6, 1, 1.35].map(k => { const a = Math.PI + k * 1.25, S = Math.sin(a), C = Math.cos(a); return mechon(c, [[S * .24, 1.94, C * .22], [S * .345, 1.74, C * .31], [S * .36, 1.54, C * .31], [S * .27, 1.425, C * .25]], .1); })],
       calvo: () => []
     },
+    camisa: {}, // cuellos, lazos y volantes de las blusas (estilo.js)
     lentes: {
       sol: () => [caja(.24, .15, .05, .14, 1.77, .3, 0x17181f, null, .024), caja(.24, .15, .05, -.14, 1.77, .3, 0x17181f, null, .024), caja(.62, .03, .03, 0, 1.82, .29, 0x17181f), caja(.03, .03, .3, .31, 1.8, .14, 0x17181f), caja(.03, .03, .3, -.31, 1.8, .14, 0x17181f)],
       redondas: () => [aro(.11, .02, .14, 1.76, .31, 0x3b2a1f), aro(.11, .02, -.14, 1.76, .31, 0x3b2a1f), caja(.07, .02, .02, 0, 1.78, .32, 0x3b2a1f)],
@@ -110,6 +112,7 @@ const Ropa = (() => {
   const CAMISAS = { corazon: [0xffffff, 0, '❤️'], gatito: [0xff9ec4, 0, '🐱'], panda: [0x9ff0cf, 0, '🐼'], musica: [0x26c6da, 0, '🎵'], arcoiris: [0x8fd8ff, 0, '🌈'], unicornio: [0xc9b0ff, 0, '🦄'], marinero: [0xf4f6fb, 1, '⚓'], galaxia: [0x2b1f5c, 1, '🪐'], ninja: [0x1d1f28, 1, '🥷'], campeon: [0xe0273c, 1, '🥇'], diamante: [0x8fe9ff, 1, '💎'], diez: [0xffffff, 0, '10', '#2463c9'], rayas: [0xffffff, 0, 'rayas'], estrella: [0x2463c9, 0, '⭐'], dino: [0x8fdc6a, 0, '🦖'], pizza: [0xff8c42, 0, '🍕'], cohete: [0x23305c, 0, '🚀'], fuego: [0x23242e, 0, '🔥'], piloto: [0xee4266, 1, '🏁'], genio: [0x9b5de5, 0, '🧠'], leyenda: [0xffc21a, 1, '🏆'], heroe: [0x2450d8, 1, '⚡'], traje: [0x20222d, 1, 'traje'], astro: [0xf1f4fa, 1, '🚀'] };
   const PANTALON = { 'corto-rojo': [0xee4266, 1], marinero: [0x23305c, 0], ninja: [0x1d1f28, 0], galaxia: [0x2b1f5c, 0], diamante: [0x8fe9ff, 0], 'corto-verde': [0x2fbf71, 1], 'corto-playa': [0xff8c42, 1], piloto: [0xee4266, 0], astro: [0xf1f4fa, 0] };
   const ZAPATO = { lluvia: 0xffd23f, fuego: 0xff5a1f, ninja: 0x1d1f28, diamante: 0xbff2ff, botas: 0x7a4a2c, patas: 0x2fbf71, luna: 0xd9dfea };
+  const VESTIDOS = {}, FALDAS = {}, CALZADO = {}, tiene = (o, k) => Object.prototype.hasOwnProperty.call(o, k); // se llenan en estilo.js
   const sueltos = ['nada', 'audifonos', 'gato', 'corona', 'flores', 'cuerno', 'reno'], altos = ['crespo', 'cresta', 'afro', 'puas', 'mono', 'monitos', 'copete', 'rapado']; // gorros que no aplastan el pelo, y peinados que no caben debajo de un gorro
   const texturas = {};
   function pecho(d, color) {
@@ -123,24 +126,29 @@ const Ropa = (() => {
   }
 
   return {
-    piezas: { FORMAS, CAMISAS, PANTALON, ZAPATO, casco, cil, aro, cono, gorra }, sueltos,
+    piezas: { FORMAS, CAMISAS, PANTALON, ZAPATO, VESTIDOS, FALDAS, CALZADO, casco, cil, aro, cono, gorra }, sueltos,
     tiene: (g, id) => !!FORMAS[g][id],
     casco: c => FORMAS.cabeza.piloto().map((q, i) => i ? q : { ...q, c }),
     base: () => Object.fromEntries(Object.entries(ROPA).map(([k, g]) => [k, g.base])),
+    // Ponerse algo: una camisa o un pantalón quitan el vestido, y al revés. Todo el que cambie una prenda pasa por aquí
+    pon(look, g, id) { look[g] = id; if (g === 'camisa' || g === 'pantalon') look.vestido = 'nada'; return look; },
+    ponSet(look, prendas) { return Object.assign(look, { disfraz: 'nada', vestido: 'nada' }, prendas); },
+    lleva: (look, g) => (g === 'camisa' || g === 'pantalon') && (look.vestido || 'nada') !== 'nada' ? null : look[g] || ROPA[g].base, // lo que de verdad se le ve
     crear(look) {
       Cuerpo.detalle(fino());
       const D = Object.prototype.hasOwnProperty.call(DISFRACES, look.disfraz) && DISFRACES[look.disfraz];
       if (D) { const g = crearPersona({ camisa: D.camisa, pantalon: D.pantalon, zapato: D.zapato, piel: D.piel ?? Cuerpo.color(look.piel, dato('piel', look.piel)[3]), rasgos: { ...Cuerpo.leer(look), barba: 0, cuello: 0 }, fino: fino(), pelo: D.cejas, cinto: D.pantalon, manga: 1, extra: D.piezas(look) }); if (D.pecho) Cuerpo.pecho(g, pecho(D.pecho)); Lugares.vestir(g, look); return g; }
       const pelo = Cuerpo.color(look.pelo, dato('pelo', look.pelo)[3]), piel = Cuerpo.color(look.piel, dato('piel', look.piel)[3]), ci = dato('camisa', look.camisa), pa = dato('pantalon', look.pantalon), za = dato('zapato', look.zapato);
-      const C = CAMISAS[ci[0]] || [ci[3], 0], P = PANTALON[pa[0]] || [pa[3], 0], cab = dato('cabeza', look.cabeza)[0], pei = dato('peinado', look.peinado)[0], extra = [];
+      const V = tiene(VESTIDOS, look.vestido) ? VESTIDOS[look.vestido] : null, C = V ? [V.c, V.m, V.d] : CAMISAS[ci[0]] || [ci[3], 0], F = V ? V.f : FALDAS[pa[0]], osc = c => new THREE.Color(c).multiplyScalar(.7).getHex(), P = V ? V.p || [osc(V.f.c), 2] : F ? [F.debajo ?? osc(F.c), F.medias ? 0 : 2] : PANTALON[pa[0]] || [pa[3], 0], Z = CALZADO[za[0]], cab = dato('cabeza', look.cabeza)[0], pei = dato('peinado', look.peinado)[0], extra = [];
       // Debajo de un gorro el pelo se aplasta; con casco cerrado no se ve
       const tapa = !sueltos.includes(cab);
       if (cab === 'piloto' || cab === 'astro' || cab === 'tele') { if (cab === 'astro') extra.push(...FORMAS.peinado.corto(pelo).map(q => ({ ...q, g: q.g.clone().scale(.98, .95, .98) }))); }
       else if (tapa && altos.includes(pei)) extra.push(casquete(pelo, ladera(1.95, 1.7, 1.52), .045), ...[1, -1].map(s => ({ ...huevo(.07, .1, .1, s * .3, 1.74, -.1, pelo), pinta: Cuerpo.hebras })));
       else if (tapa) extra.push(...FORMAS.peinado[pei](pelo).filter((q, i) => i || q.cabe).map(Cuerpo.aplasta)); else extra.push(...FORMAS.peinado[pei](pelo));
       for (const g of ['cabeza', 'pintura', 'lentes', 'espalda']) { const f = FORMAS[g][dato(g, look[g])[0]]; if (f) extra.push(...f()); }
+      { const f = V ? V.x : FORMAS.camisa[ci[0]]; if (f) extra.push(...f()); }
       const bota = ['botas', 'luna', 'lluvia', 'ninja', 'nube', 'hielo', 'leyenda'].includes(za[0]);
-      const g = crearPersona({ camisa: C[0], pantalon: P[0], piel, pelo, zapato: ZAPATO[za[0]] || za[3], manga: C[1], corto: P[1], bota, extra, rasgos: Cuerpo.leer(look), fino: fino() });
+      const g = crearPersona({ camisa: C[0], pantalon: P[0], piel, pelo, zapato: ZAPATO[za[0]] || za[3], manga: C[1], corto: P[1], cinto: V ? V.cinta ?? osc(V.c) : F ? F.cinta ?? osc(F.c) : undefined, falda: F, calzado: Z && Z[0], adorno: Z && Z[1], bota, extra, rasgos: Cuerpo.leer(look), fino: fino() });
       if (C[2]) Cuerpo.pecho(g, pecho(C[2], C[3])); Lugares.vestir(g, look); return g;
     }
   };

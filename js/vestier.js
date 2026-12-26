@@ -24,10 +24,10 @@ const Vestier = (() => {
       const r = Mimos.puesto(G.mascota); return Object.entries(ROPA_M).filter(([id, q]) => q[0] === grupo && (G.petCosas || []).includes(id)).map(([id, q]) => tarjeta(q[1], q[2], r[grupo] === id ? '✅ Puesto' : 'Tuyo', r[grupo] === id, () => mascotaPone(id, r[grupo] === id)));
     }
     if (grupo === 'pintas') return [0, 1, 2].flatMap(i => { const p = pintas()[i], n = ['Favorita 1', 'Favorita 2', 'Favorita 3'][i]; return p ? [tarjeta(['🌟', '💫', '✨'][i], n, 'Ponérmela', false, () => { ponerPinta(p); decir('⭐ ¡Lista en un segundo!'); }), tarjeta('💾', 'Cambiar la ' + (i + 1), 'Guardar la de hoy', false, () => guardarPinta(i))] : [tarjeta('➕', n, 'Guardar la de hoy', false, () => guardarPinta(i))]; });
-    if (grupo === 'conjunto') return conjuntos().map(c => tarjeta(c[2], c[1], Moda.puesto(c, L) ? '✅ Puesto' : 'Tuyo', Moda.puesto(c, L), () => { L.disfraz = 'nada'; Object.assign(L, c[3]); vestido(`${c[2]} ¡${c[1]}!`); }));
+    if (grupo === 'conjunto') return conjuntos().map(c => tarjeta(c[2], c[1], Moda.puesto(c, L) ? '✅ Puesto' : 'Tuyo', Moda.puesto(c, L), () => { Ropa.ponSet(L, c[3]); vestido(`${c[2]} ¡${c[1]}!`); }));
     if (grupo === 'juguete') return [tarjeta('🚫', 'Manos libres', L.juguete ? 'Guardarlo' : '✅ Así voy', !L.juguete, () => { L.juguete = undefined; vestido('🚫 Manos libres'); }), ...JUGUETES.filter(q => (G.juguetes || []).includes(q[0])).map(q => tarjeta(q[1], q[2], L.juguete === q[0] ? '✅ Lo llevas' : 'Tuyo', L.juguete === q[0], () => { L.juguete = q[0]; vestido(`${q[1]} ${q[4]}`); }))];
-    const hoy = D && !NO.includes(grupo) ? null : L[grupo] || ROPA[grupo].base;
-    return ROPA[grupo].cosas.filter(q => mio(grupo, q)).map(q => tarjeta(q[3], q[1], hoy === q[0] ? '✅ Puesto' : 'Tuyo', hoy === q[0], () => { if (!NO.includes(grupo)) L.disfraz = 'nada'; L[grupo] = q[0]; vestido(q[0] === 'nada' ? '👌 Listo' : `¡${q[1]}!`); }, typeof q[3] === 'number' ? q[3] : undefined));
+    const hoy = D && !NO.includes(grupo) ? null : Ropa.lleva(L, grupo);
+    return ROPA[grupo].cosas.filter(q => mio(grupo, q)).map(q => tarjeta(q[3], q[1], hoy === q[0] ? '✅ Puesto' : 'Tuyo', hoy === q[0], () => { if (!NO.includes(grupo)) L.disfraz = 'nada'; Ropa.pon(L, grupo, q[0]); vestido(q[0] === 'nada' ? '👌 Listo' : `¡${q[1]}!`); }, typeof q[3] === 'number' ? q[3] : undefined));
   }
   function pintar(arriba) {
     const G = grupos(), y = $('ve-lista').scrollTop; if (!G.some(q => q[0] === grupo)) grupo = G[0][0]; for (const k of ['yo', 'mascota']) { $('ve-' + k).classList.toggle('activa', de === k); $('ve-' + k).setAttribute('aria-pressed', de === k); }

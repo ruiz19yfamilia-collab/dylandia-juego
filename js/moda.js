@@ -137,5 +137,5 @@ const Moda = {
   falta: (c, tengo) => Object.entries(c[3]).filter(([g, id]) => { const q = ROPA[g].cosas.find(x => x[0] === id); return q[2] > 0 && !tengo.includes(g + ':' + id); }),
   valor: l => l.reduce((s, [g, id]) => s + ROPA[g].cosas.find(x => x[0] === id)[2], 0),
   precio: (c, tengo) => Math.round(Moda.valor(Moda.falta(c, tengo)) * DESCUENTO),
-  puesto: (c, look) => (look.disfraz || 'nada') === 'nada' && Object.entries(c[3]).every(([g, id]) => (look[g] || ROPA[g].base) === id)
+  puesto: (c, look) => (look.disfraz || 'nada') === 'nada' && (look.vestido || 'nada') === (c[3].vestido || 'nada') && Object.entries(c[3]).every(([g, id]) => (look[g] || ROPA[g].base) === id)
 };

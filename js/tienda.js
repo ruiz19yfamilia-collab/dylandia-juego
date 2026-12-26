@@ -69,7 +69,7 @@ const Tienda = (() => {
   // ---------- Pantalla ----------
   const gastado = () => Math.min(datos(auto()).escudo, J.gastado(auto())), arreglo = () => { const d = J.dano(auto()), g = gastado(); return (d > .03 ? ECONOMIA.reparar(precioDe(auto()), d) : 0) + (g > .03 ? ECONOMIA.recargar(g) : 0); };
   const auto = () => pestana === 'carros' ? CATALOGO[n].tipo : actual();
-  const probado = () => { const l = { ...J.guardado.look }; if (!prueba) return l; if (grupo !== 'disfraz') l.disfraz = 'nada'; return Object.assign(l, grupo === 'conjunto' ? CONJUNTOS.find(c => c[0] === prueba.id)[3] : { [grupo]: prueba.id }); };
+  const probado = () => { const l = { ...J.guardado.look }; if (!prueba) return l; if (grupo !== 'disfraz') l.disfraz = 'nada'; return grupo === 'conjunto' ? Ropa.ponSet(l, CONJUNTOS.find(c => c[0] === prueba.id)[3]) : Ropa.pon(l, grupo, prueba.id); };
   function verModelo(salta) {
     let clave, crea;
     if (pestana === 'ropa') { const l = probado(); clave = 'p' + JSON.stringify(l); crea = () => { const m = Ropa.crear(l); m.scale.setScalar(2.1); return m; }; }
@@ -120,11 +120,11 @@ const Tienda = (() => {
     $('t-accion').textContent = prueba ? (grupo === 'conjunto' ? `Ahorras ${Moda.valor(Moda.falta(CONJUNTOS.find(c => c[0] === prueba.id), g.ropa)) - prueba.precio} 🪙` : 'Probando: ' + prueba.nombre) : grupo === 'conjunto' ? 'Conjuntos listos y más baratos' : 'Toca algo para probarlo';
   }
   const opciones = () => pestana === 'mascotas' ? [{ id: 'nada', nombre: 'Sin mascota', ico: '🚫', precio: 0 }, ...ANIMALES.filter(q => q.precio > 0 || J.guardado.mascotas.includes(q.id)).map(q => ({ ...q, precio: J.guardado.mascotas.length ? q.precio : 0 }))] : pestana === 'ropa' && grupo === 'conjunto' ? CONJUNTOS.map(c => ({ id: c[0], nombre: c[1], ico: c[2], precio: Moda.precio(c, J.guardado.ropa) })) : pestana === 'ropa' ? ROPA[grupo].cosas.filter(q => q[2] >= 0 || J.guardado.ropa.includes(grupo + ':' + q[0])).map(([id, nombre, precio, x]) => ({ id, nombre, precio, ...(typeof x === 'number' ? { color: x } : { ico: x }) })) : [{ id: 'nada', nombre: grupo === 'color' || grupo === 'rines' ? 'Original' : 'Sin nada', ico: grupo === 'color' || grupo === 'rines' ? '🏭' : '🚫', precio: 0 }, ...ASPECTO[grupo].cosas.filter(q => !q.premio || (J.guardado.adornos || []).includes(grupo + ':' + q.id))];
-  const actualDe = () => pestana === 'mascotas' ? J.guardado.mascota || 'nada' : grupo === 'conjunto' ? (CONJUNTOS.find(c => Moda.puesto(c, J.guardado.look)) || [])[0] : pestana === 'ropa' ? (grupo !== 'disfraz' && (J.guardado.look.disfraz || 'nada') !== 'nada' ? null : J.guardado.look[grupo]) : ficha(auto()).asp[grupo] || 'nada';
+  const actualDe = () => pestana === 'mascotas' ? J.guardado.mascota || 'nada' : grupo === 'conjunto' ? (CONJUNTOS.find(c => Moda.puesto(c, J.guardado.look)) || [])[0] : pestana === 'ropa' ? (grupo !== 'disfraz' && (J.guardado.look.disfraz || 'nada') !== 'nada' ? null : Ropa.lleva(J.guardado.look, grupo)) : ficha(auto()).asp[grupo] || 'nada';
   const tiene = o => pestana === 'mascotas' ? o.id === 'nada' || J.guardado.mascotas.includes(o.id) : !o.precio || (pestana === 'ropa' ? J.guardado.ropa : ficha(auto()).tiene).includes(grupo + ':' + o.id);
   function poner(o) {
     if (pestana === 'mascotas') { J.guardado.mascota = o.id === 'nada' ? null : o.id; J.mascota(); if (o.especie) Sonido.animal(o.especie); }
-    else if (pestana === 'ropa') { const l = J.guardado.look; if (grupo !== 'disfraz') l.disfraz = 'nada'; if (grupo === 'conjunto') Object.assign(l, CONJUNTOS.find(c => c[0] === o.id)[3]); else l[grupo] = o.id; J.vestir(); } else { const a = ficha(auto()).asp; if (o.id === 'nada') delete a[grupo]; else a[grupo] = o.id; J.mejorado(auto()); }
+    else if (pestana === 'ropa') { const l = J.guardado.look; if (grupo !== 'disfraz') l.disfraz = 'nada'; if (grupo === 'conjunto') Ropa.ponSet(l, CONJUNTOS.find(c => c[0] === o.id)[3]); else Ropa.pon(l, grupo, o.id); J.vestir(); } else { const a = ficha(auto()).asp; if (o.id === 'nada') delete a[grupo]; else a[grupo] = o.id; J.mejorado(auto()); }
     prueba = null; J.guardar(); mostrar();
   }
   function pagar(precio, listo) {

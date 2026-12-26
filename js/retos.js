@@ -171,7 +171,7 @@ const Retos = (() => {
       if (clase === 'carro') { Tienda.regalar(que); ganado = que; noticias.push(`${ico} ¡Carro único: ${nombre}!`); continue; }
       listaP().push(k); const [a, b] = String(que).split(':');
       if (clase === 'monedas') J.ganar(que);
-      else if (clase === 'ropa') { if (!g.ropa.includes(que)) g.ropa.push(que); if (uno) { if (a !== 'disfraz') g.look.disfraz = 'nada'; g.look[a] = b; J.vestir(); } }
+      else if (clase === 'ropa') { if (!g.ropa.includes(que)) g.ropa.push(que); if (uno) { if (a !== 'disfraz') g.look.disfraz = 'nada'; Ropa.pon(g.look, a, b); J.vestir(); } }
       else if (clase === 'mascota') { if (!g.mascotas.includes(que)) g.mascotas.push(que); if (uno) { g.mascota = que; J.mascota(); } }
       else if (clase === 'adorno') { g.adornos = g.adornos || []; if (!g.adornos.includes(que)) g.adornos.push(que); }
       else if (clase === 'casa') { Casas.regalar(que); castillo = que; }
