@@ -45,7 +45,7 @@
   <div id="guia-orilla" class="oculto" aria-hidden="true"><i>➤</i><em id="gb-ico"></em></div>
   <div id="buceo" class="oculto"><button id="bu-salir" class="ficha boton chico" aria-label="Terminar el paseo">✕</button><div id="bu-arriba"><span id="bu-tanque" aria-label="Aire">🫧<i><u id="bu-aire"></u></i></span><b>🎁 <span id="bu-van">0/7</span></b></div><div id="bu-detector" role="status"><span id="bu-luces"><i></i><i></i><i></i><i></i><i></i></span><b id="bu-dice"></b><s><u id="bu-cava"></u></s></div><button class="accion" id="bu-sube">⬆️<small>SUBE</small></button><button class="accion" id="bu-baja">⬇️<small>BAJA</small></button></div>
   <div id="cuenta"></div>
-  <div id="velocidad" class="oculto"><button id="b-radio" aria-label="Radio">📻</button><b id="n-vel">0</b> km/h<span id="n-llevas"></span><span id="salud" class="oculto"><s id="escudo" class="oculto" aria-label="Blindaje">🛡️<i><u id="n-escudo"></u></i></s><span id="gas" class="oculto" aria-label="Gasolina">⛽<i><u id="n-gas"></u></i></span><span id="vida">🔧<i><u id="n-salud"></u></i></span></span></div>
+  <div id="velocidad" class="oculto"><button id="b-radio" aria-label="Radio">📻</button><b id="n-vel">0</b> km/h<button id="b-modo" class="oculto"><b id="mo-ico"></b></button><span id="cafe" class="oculto" aria-label="El café de los pasajeros">☕ <b id="cafe-n"></b></span><span id="n-llevas"></span><span id="salud" class="oculto"><s id="escudo" class="oculto" aria-label="Blindaje">🛡️<i><u id="n-escudo"></u></i></s><span id="gas" class="oculto" aria-label="Gasolina">⛽<i><u id="n-gas"></u></i></span><span id="vida">🔧<i><u id="n-salud"></u></i></span></span></div>
 
   <div id="zona-palanca"><div id="palanca"><div id="perilla"></div></div></div>
 
@@ -112,6 +112,11 @@
   <div id="ca-suelo"><canvas id="ca-lienzo" aria-label="El suelo para excavar"></canvas><p id="ca-dice" role="status"></p></div>
   <div id="ca-cosas"><button id="ca-pala" class="ca-util">⛏️<small>PALA</small></button><button id="ca-pincel" class="ca-util">🖌️<small>PINCEL</small></button></div>
   <div id="ca-fin" class="oculto"><div id="ca-carta"><h2 id="ca-titulo"></h2><div id="ca-medio"><canvas id="ca-foto" width="300" height="190"></canvas><div><p id="ca-pista"></p><div id="ca-opciones"></div></div></div><div class="fila" id="ca-botones"><button class="ficha boton" id="ca-museo">🏛️ Ver museo</button><button class="grande" id="ca-listo">✅ Seguir</button></div></div></div>
+</div>
+<div id="modos" data-panel="pausa" class="pantalla oculto">
+  <h2>🚗 ¿Cómo quieres manejar?</h2>
+  <div id="mo-lista"></div>
+  <button class="ficha boton" id="mo-cerrar">✖️ Volver</button>
 </div>
 <div id="autodromo" data-panel="pausa" class="pantalla oculto">
   <h2 id="au-titulo"></h2>
@@ -415,6 +420,12 @@
   <div id="tb-fin" class="fila oculto"><button class="grande" id="tb-otro">🔁 Otro turno</button><button class="ficha boton" id="tb-mas">💼 Otro trabajo</button><button class="ficha boton" id="tb-listo">Seguir paseando</button></div>
 </div>
 
+<div id="academia" data-panel="pausa" class="pantalla oculto">
+  <div class="cabeza"><button class="ficha boton chico" id="ac-volver" aria-label="Cerrar">✖️</button><h2 id="ac-titulo"></h2><button class="ficha boton chico oculto" id="ac-voz" aria-label="Leer en voz alta">🔊</button></div>
+  <div id="ac-cuerpo" class="desliza"></div>
+  <b id="ac-pie" aria-live="polite"></b>
+</div>
+
 <div id="tarea" data-panel="pausa" class="pantalla oculto">
   <div class="hoja desliza"><div class="quien"><em id="ta-ico"></em><b id="ta-quien"></b></div><p id="ta-texto"></p><div id="ta-zona"></div><b id="ta-pie" aria-live="polite"></b></div>
 </div>
@@ -653,6 +664,9 @@
 <script src="js/paneles.js"></script>
 <script src="js/rejilla.js"></script>
 <script src="js/estado.js"></script>
+<script src="js/saberes.js"></script>
+<script src="js/simula.js"></script>
+<script src="js/academia.js"></script>
 <script src="js/escena.js"></script>
 <script src="js/guia.js"></script>
 <script src="js/clima.js"></script>
@@ -684,6 +698,7 @@
 <script src="js/dinos.js"></script>
 <script src="js/fosiles.js"></script>
 <script src="js/autodromo.js"></script>
+<script src="js/chofer.js"></script>
 <script src="js/exhibicion.js"></script>
 <script src="js/colorear.js"></script>
 <script src="js/concurso.js"></script>

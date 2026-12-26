@@ -24,6 +24,7 @@ function pasoHud() {
     const d = carro.dano || 0, u = $('n-salud'); const hayGas = Gasolina.tablero(); ver('vida', d > .03 || !!carro.t.escudo); ver('salud', d > .03 || !!carro.t.escudo || hayGas); { const T = carro.t.escudo || 0, q = $('n-escudo'); ver('escudo', !!T); if (T) { q.style.width = Math.max(0, 1 - (carro.gastado || 0) / T) * 100 + '%'; $('escudo').children[0].style.width = 24 + T * 20 + 'px'; if (carro.propio && Math.abs((carro.gastado || 0) - ((guardado.escudos || {})[carro.tipo] || 0)) > .02) { (guardado.escudos = guardado.escudos || {})[carro.tipo] = Math.round(carro.gastado * 100) / 100; guardar(); } } } u.style.width = Math.max(6, 100 - d * 100) + '%'; u.className = d > .7 ? 'mal' : d > .35 ? 'medio' : '';
     if (carro.propio && Math.abs(d - (guardado.danos[carro.tipo] || 0)) > .02) { guardado.danos[carro.tipo] = Math.round(d * 100) / 100; guardar(); }
   }
+  Chofer.tablero();
   $('velocidad').classList.toggle('viento', !!carro && carro.viento > .06);
   if (carro) escribe('n-vel', Math.round(Math.hypot(carro.vx, carro.vz) * (carro.t.kmh || 3.6)));
   if (carrera) { $('puesto').textContent = carrera.clasi ? '⏱️' : (carrera.puesto || 6) + 'º/' + (carrera.n || 8); $('vuelta').textContent = carrera.clasi ? (carrera.s < 0 ? 'Toma impulso' : 'Clasificación') : carrera.r.vueltas > 1 ? `Vuelta ${lim(Math.floor(carrera.s / carrera.r.L) + 1, 1, carrera.r.vueltas)}/${carrera.r.vueltas}` : ''; $('tiempo').textContent = reloj(carrera.tiempo); }

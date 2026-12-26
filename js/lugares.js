@@ -9,7 +9,7 @@ const LUGARES = {
   taller: { cuadra: '1,3', ico: '🔧', nombre: 'Taller del Centro' }, taller2: { cuadra: '4,0', ico: '🔧', nombre: 'Taller del Norte' },
   gas1: { cuadra: '0,2', ico: '⛽', nombre: 'Gasolinera El Colibrí' }, gas2: { cuadra: '6,1', ico: '⛽', nombre: 'Gasolinera El Delfín' }, gas3: { cuadra: '2,6', ico: '⛽', nombre: 'Gasolinera El Flamenco' },
   trabajos: { cuadra: '5,5', ico: '💼', nombre: 'Oficina de Trabajos' }, hospital: { cuadra: '3,0', ico: '🏥', nombre: 'Hospital' },
-  gym: { cuadra: '6,4', ico: '🏋️', nombre: 'Gimnasio' }
+  gym: { cuadra: '6,4', ico: '🏋️', nombre: 'Gimnasio' }, academia: { cuadra: '4,6', ico: '🎓', nombre: 'Academia del Futuro' }
 };
 const PLAYA = { x: 66, z0: BORDE - 22, z1: BORDE + 54 }, ALTO_MIRADOR = 30;
 // Lo que se come da un poder un rato. [id, dibujo, nombre, precio, poder]
@@ -89,7 +89,7 @@ const Lugares = (() => {
       const l = letrero('TRAMPOLINES: ¡SALTA!', '#3a86ff', 8, 1.3); l.position.set(x - 13, 3.4, z + 20.6); l.rotation.y = Math.PI; g.add(l); mesa(x + 8, z - 1.5, y, 0xff70a6); mesa(x + 16, z - 1.5, y, 0xffd23f); H.arbol(x + 3, z - 20, 1); H.arbol(x + 3, z + 20, 1);
     }
     { const [x, z] = centro(LUGARES.disco.cuadra); LUGARES.disco.x = x; LUGARES.disco.z = z; Disco.construir({ H, x, z, malla, local, mesa, luces, cil, letrero }); }
-    Talleres.construir({ H, malla, letrero, locales, centro, cil }); Gasolina.construir({ H, malla, letrero, locales, centro, cil }); Trabajos.construir({ H, malla, letrero, locales, centro, cil }); Atleta.construir({ H, malla, letrero, locales, centro, cil }); tenderos.push(...locales.gente);
+    Talleres.construir({ H, malla, letrero, locales, centro, cil }); Gasolina.construir({ H, malla, letrero, locales, centro, cil }); Trabajos.construir({ H, malla, letrero, locales, centro, cil }); Atleta.construir({ H, malla, letrero, locales, centro, cil }); Academia.construir({ H, malla, letrero, locales, centro, cil }); tenderos.push(...locales.gente);
     { // ---------- Playa ----------
       const X = PLAYA.x, Z0 = PLAYA.z0, Z1 = PLAYA.z1, zc = (Z0 + Z1) / 2; LUGARES.playa.x = 0; LUGARES.playa.z = Z0 + 34;
       const arena = new THREE.Mesh(new THREE.BoxGeometry(X * 2 + 8, 2, Z1 - Z0 + 4), new THREE.MeshLambertMaterial({ color: T.arena, map: G.grano(.16, 30, 12) })); arena.position.set(0, -1.05, zc + 2); arena.receiveShadow = true; g.add(arena);
@@ -105,7 +105,7 @@ const Lugares = (() => {
       Ciudad.playas = [[-30, Z1 - 5], [30, Z1 - 5], [0, Z0 + 38], [-58, Z0 + 50], [52, Z0 + 12]];
     }
   }
-  const marcas = () => ['comercio', 'mirador', 'feria', 'playa', 'disco'].map(k => ({ ...LUGARES[k], tipo: 'social' })).concat(Talleres.marcas(), Gasolina.marcas(), Trabajos.marcas(), Atleta.marcas());
+  const marcas = () => ['comercio', 'mirador', 'feria', 'playa', 'disco'].map(k => ({ ...LUGARES[k], tipo: 'social' })).concat(Talleres.marcas(), Gasolina.marcas(), Trabajos.marcas(), Atleta.marcas(), Academia.marcas());
 
   // ---------- Paso a paso ----------
   const pos = () => J.vehiculo || J.jugador;

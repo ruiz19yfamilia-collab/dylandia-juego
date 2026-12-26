@@ -9,7 +9,8 @@ const Policia = (() => {
   const agentes = [], rastro = []; let J, preso = null;
   const estrellas = () => Math.floor(P.calor);
 
-  function infraccion(tipo, texto, puntos) {
+  function infraccion(tipo, texto, puntos) { if (Chofer.maneja) return; // si maneja el robot, no es culpa del jugador
+   
     if (J.carrera || Ciudad.circuito || !J.jugando || !J.carro || preso || P.pausa > 0 || J.tiempo - (P.ultimo[tipo] ?? -99) < 3.5) return;
     P.ultimo[tipo] = J.tiempo; const antes = estrellas(); P.calor = Math.min(5, P.calor + puntos); P.huida = 0;
     if (estrellas() > antes) { J.aviso('🚨 ' + texto + ' +' + (estrellas() - antes) + ' ⭐'); Sonido.estrella(); } else J.aviso('⚠️ ' + texto);

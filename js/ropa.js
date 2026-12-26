@@ -130,7 +130,7 @@ const Ropa = (() => {
     crear(look) {
       Cuerpo.detalle(fino());
       const D = Object.prototype.hasOwnProperty.call(DISFRACES, look.disfraz) && DISFRACES[look.disfraz];
-      if (D) { const g = crearPersona({ camisa: D.camisa, pantalon: D.pantalon, zapato: D.zapato, piel: D.piel ?? Cuerpo.color(look.piel, dato('piel', look.piel)[3]), rasgos: { ...Cuerpo.leer(look), barba: 0, cuello: 0 }, fino: fino(), pelo: D.cejas, cinto: D.pantalon, manga: 1, extra: D.piezas() }); if (D.pecho) Cuerpo.pecho(g, pecho(D.pecho)); Lugares.vestir(g, look); return g; }
+      if (D) { const g = crearPersona({ camisa: D.camisa, pantalon: D.pantalon, zapato: D.zapato, piel: D.piel ?? Cuerpo.color(look.piel, dato('piel', look.piel)[3]), rasgos: { ...Cuerpo.leer(look), barba: 0, cuello: 0 }, fino: fino(), pelo: D.cejas, cinto: D.pantalon, manga: 1, extra: D.piezas(look) }); if (D.pecho) Cuerpo.pecho(g, pecho(D.pecho)); Lugares.vestir(g, look); return g; }
       const pelo = Cuerpo.color(look.pelo, dato('pelo', look.pelo)[3]), piel = Cuerpo.color(look.piel, dato('piel', look.piel)[3]), ci = dato('camisa', look.camisa), pa = dato('pantalon', look.pantalon), za = dato('zapato', look.zapato);
       const C = CAMISAS[ci[0]] || [ci[3], 0], P = PANTALON[pa[0]] || [pa[3], 0], cab = dato('cabeza', look.cabeza)[0], pei = dato('peinado', look.peinado)[0], extra = [];
       // Debajo de un gorro el pelo se aplasta; con casco cerrado no se ve

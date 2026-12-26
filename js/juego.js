@@ -9,14 +9,15 @@ function leerControles() {
 // El carro que maneja el jugador
 function pasoMiCarro(v, dt) {
   const t = ctl.teclas, quieto = (carrera && carrera.fase === 'cuenta') || Familia.quieto() || Cine.activo || Trabajos.quieto() || Gasolina.llenando(), fin = carrera && carrera.fase === 'fin';
-  const gas = (ctl.gas || t.ArrowUp || t.KeyW) && !quieto && !v.chicle && !fin && !bajando && !averiado(v), freno = (ctl.freno || t.ArrowDown || t.KeyS || t.Space) && !quieto && !fin && (!averiado(v) || v.vx * Math.sin(v.a) + v.vz * Math.cos(v.a) > .5);
+  let gas = (ctl.gas || t.ArrowUp || t.KeyW) && !quieto && !v.chicle && !fin && !bajando && !averiado(v), freno = (ctl.freno || t.ArrowDown || t.KeyS || t.Space) && !quieto && !fin && (!averiado(v) || v.vx * Math.sin(v.a) + v.vz * Math.cos(v.a) > .5);
   v.nitroT = Math.max(0, (v.nitroT || 0) - dt); if (v.t.nitro && v.nitroT <= 0) v.carga = Math.min(1, (v.carga ?? 1) + dt / [0, 12, 9, 6][v.t.nitro]);
-  const dir = Math.abs(ctl.x) < .12 ? 0 : Math.sign(ctl.x) * Math.pow(Math.abs(ctl.x), 1.4);
+  let dir = Math.abs(ctl.x) < .12 ? 0 : Math.sign(ctl.x) * Math.pow(Math.abs(ctl.x), 1.4);
   if (v.chicle) { v.vx *= Math.exp(-2.6 * dt); v.vz *= Math.exp(-2.6 * dt); }
   if (bajando || fin) { v.vx *= Math.exp(-(fin ? 1.6 : 5) * dt); v.vz *= Math.exp(-(fin ? 1.6 : 5) * dt); }
   if (Autodromo.lleva(v, dt)) return; // en la recta de aceleración y en la del radar lo mueve autodromo.js
   if (Formula.guia(v, dt)) return Sonido.motor(true, .35, 0, true); // en los pits el carro va solo
-  const cuida = Formula.frena(v); if (!quieto) for (let i = 0; i < 2; i++) (v.t.avion || v.alado ? Aviones.fisica : fisicaAuto)(v, dt / 2, gas && !cuida, fin ? 0 : dir, (freno || cuida) && !bajando); Gasolina.gastar(v, dt);
+  if (!quieto && !bajando && !fin) { const q = Chofer.piloto(v, dt, gas, dir, freno); if (q) ({ gas, dir, freno } = q); } const suyo = Chofer.limita(v); // modos de manejo (chofer.js)
+  const cuida = Formula.frena(v); if (!quieto) for (let i = 0; i < 2; i++) (v.t.avion || v.alado ? Aviones.fisica : fisicaAuto)(v, dt / 2, gas && !cuida, fin ? 0 : dir, (freno || cuida) && !bajando); v.t = suyo; Chofer.pasoCafe(v, dt); Gasolina.gastar(v, dt);
   // Fuego por el escape: el cohete siempre, los demás según sus mejoras
   const fuego = v.tipo === 'cohete' || v.alado === 'motores' ? 1 : v.nitroT > 0 ? 1 : v.propio ? Tienda.nivel(v.tipo, 'motor') * .25 : 0;
   if (gas && fuego && Math.random() < fuego) { const [fx, fz] = ade(v), co = v.tipo === 'cohete', d = co ? 3 : 2.7; Particulas.lanzar(v.x - fx * d + al(-.2, .2), v.y + (co ? 2.15 : .6), v.z - fz * d + al(-.2, .2), v.vx * .6 - fx * 6, al(-.5, 1), v.vz * .6 - fz * 6, uno([0xffd23f, 0xff8c42, 0xee4266]), co ? al(.35, .6) : al(.2, .35), .3, -2); }
@@ -155,7 +156,7 @@ const MUNDO = {
 // Los módulos, en orden. Uno nuevo se agrega aquí y en ningún otro lado: recibe MUNDO en su función preparar()
 const MODULOS = {
   Policia, Parque, Empujables, Tropiezos, Formula, Gestos, Lugares, Acrobacias, Fantasia, Energia, Ranking, MegaPista, Radio, Prestados, Familia, FamiliaMas, Rescate, Trabajos, Niveles,
-  Mapas, Isla, Navidad, Valle, Misterio, Dojo, Patio, Pruebas, Ruedas, Aviones, Cielo, Casas, Decora, Pesca, Garaje, Disco, Mimos, Olimpo, Duelo, Atleta, Cine, Mision, Historia, RobotsVista, Diario, Editor, Recuerdos, Buceo, Concurso, Zoom, Eventos, Papas, Creador, Amistad, Colorear, Fosiles, Autodromo, Exhibicion
+  Mapas, Isla, Navidad, Valle, Misterio, Dojo, Patio, Pruebas, Ruedas, Aviones, Cielo, Casas, Decora, Pesca, Garaje, Disco, Mimos, Olimpo, Duelo, Atleta, Cine, Mision, Historia, RobotsVista, Diario, Editor, Recuerdos, Buceo, Concurso, Zoom, Eventos, Papas, Creador, Amistad, Colorear, Fosiles, Autodromo, Exhibicion, Chofer, Academia
 };
 GranPremio.preparar({ render, guardado, guardar, soltar: () => soltarTodo(), volver: abrirMenu, correr: r => empezarCarrera(r) });
 Motor.conectar(MODULOS, MUNDO);

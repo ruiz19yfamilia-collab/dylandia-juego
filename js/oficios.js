@@ -76,9 +76,9 @@ const OFICIOS = {
       const cuenta = k.nivel > 1 ? 2 + k.dado(4) : -1; let llevo = 0;
       for (let i = 0; i < N; i++) {
         yield k.ir(S[i], { ico: '🚏', texto: `Parada ${i + 1} de ${N} · van ${van.length} 👥`, avance: i / N });
-        const antes = van.length, bajan = van.filter(p => p.baja === i), suben = espera[i]; bajan.forEach(p => van.splice(van.indexOf(p), 1));
+        const taza = van.length ? k.llega() : '', antes = van.length, bajan = van.filter(p => p.baja === i), suben = espera[i]; bajan.forEach(p => van.splice(van.indexOf(p), 1));
         if (bajan.length) { yield k.bajan(bajan, S[i]); llevo += bajan.length; k.paga(bajan.length * 5); } if (suben.length) { yield k.suben(suben); van.push(...suben); }
-        k.aviso(`${suben.length ? `⬆️ Suben ${suben.length} ` : ''}${bajan.length ? `⬇️ Bajan ${bajan.length} ` : ''}· Van ${van.length} 👥`);
+        k.aviso(`${suben.length ? `⬆️ Suben ${suben.length} ` : ''}${bajan.length ? `⬇️ Bajan ${bajan.length} ` : ''}· Van ${van.length} 👥${taza ? ' ' + taza : ''}`); if (van.length) k.viaje();
         if (i === cuenta && suben.length) { const n = van.length, x = new Set([n]); while (x.size < 3) x.add(Math.max(0, n + 1 + k.dado(4) - 3)); if (yield k.pregunta({ ico: '🚌', quien: 'La central de buses pregunta', texto: `Iban ${antes}. ${bajan.length ? `Se bajaron ${bajan.length} y se` : 'Se'} subieron ${suben.length}. ¿Cuántas personas van ahora?`, opciones: [...x].map(v => ['', String(v)]), por: `Ahora van ${n}.` })) k.paga(5); }
       }
       return `Llevaste a ${llevo} personas`;
@@ -90,7 +90,7 @@ const OFICIOS = {
         const s = k.sitio(70, 190), p = k.persona(s); p.llama = true; yield k.ir(s, { ico: '🙋', texto: `Recoge a ${p.nombre}`, avance: i / N }); p.llama = false; yield k.suben([p]);
         const claves = Object.keys(DESTINOS).filter(q => q !== usado && lugarDe(q).some(l => l && Math.hypot(l.x - s.x, l.z - s.z) > 100)), d = usado = k.uno(claves), nombre = q => (lugarDe(q)[0] || {}).nombre || { aeropuerto: 'Aeropuerto', refugio: 'Refugio de animales' }[q] || 'Bolos Gigantes', ico = q => ({ aeropuerto: '✈️', refugio: '🐾', bolos: '🎳', trucos: '🛹' })[q] || LUGARES[q].ico;
         if (k.nivel > 1) { const otros = k.mezcla(Object.keys(DESTINOS).filter(q => q !== d)).slice(0, 2); if (yield k.pregunta({ ico: '🚕', quien: p.nombre + ' dice', texto: `«${DESTINOS[d][k.nivel - 1]}»`, opciones: [d, ...otros].map(q => [ico(q), nombre(q)]), por: `Era: ${nombre(d)}.` })) k.paga(3); }
-        const l = lugarDe(d).filter(Boolean).sort((a, b) => Math.hypot(a.x - s.x, a.z - s.z) - Math.hypot(b.x - s.x, b.z - s.z))[0], f = k.junto(l.x, l.z), largo = Math.hypot(f.x - s.x, f.z - s.z); k.golpes = 0;
+        const l = lugarDe(d).filter(Boolean).sort((a, b) => Math.hypot(a.x - s.x, a.z - s.z) - Math.hypot(b.x - s.x, b.z - s.z))[0], f = k.junto(l.x, l.z), largo = Math.hypot(f.x - s.x, f.z - s.z); k.viaje();
         yield k.ir(f, { ico: ico(d), texto: `${p.nombre}: «${k.nivel > 1 ? '¡Sí, allá!' : DESTINOS[d][0]}»`, avance: (i + .5) / N }); yield k.bajan([p], f); k.paga(9 + largo / 28); k.propina(p.nombre);
       }
       return `Hiciste ${N} viajes`;
@@ -134,7 +134,7 @@ const OFICIOS = {
       const N = 3, H = LUGARES.hospital, f = k.junto(H.x, H.z), casos = k.mezcla(LLAMADOS); let est = 0;
       for (let i = 0; i < N; i++) {
         const [que, pasos, cuento] = casos[i], s = k.sitio(110, 240, [f.x, f.z]), p = k.persona(s); k.cara(p, '🤕'); yield k.ir(s, { ico: '🤕', texto: `${p.nombre} ${que}. ¡Ve por ${p.nombre}!`, avance: i / N, sirena: true });
-        for (const q of pasos) est += yield curar(k, q); k.cara(p, '🙂'); est += yield curar(k, '🛏️'); yield k.suben([p]); k.golpes = 0;
+        for (const q of pasos) est += yield curar(k, q); k.cara(p, '🙂'); est += yield curar(k, '🛏️'); yield k.suben([p]); k.viaje();
         yield k.ir(f, { ico: '🏥', texto: 'Al hospital, suavecito y sin golpes', avance: (i + .5) / N, sirena: true }); k.cara(p, '😊'); yield k.bajan([p], f);
         if (yield k.pregunta({ ico: '🧑‍⚕️', quien: 'El hospital pregunta', texto: `¿Qué le pasó a ${p.nombre} y qué hiciste?`, opciones: [['📋', cuento], ...k.mezcla(LLAMADOS.filter(q => q !== casos[i])).slice(0, k.nivel > 1 ? 2 : 1).map(q => ['📋', q[2]])], por: '¡Gran trabajo en equipo!' })) k.paga(5); k.paga(8); k.propina(p.nombre);
       }

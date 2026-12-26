@@ -38,7 +38,7 @@ const Trabajos = (() => {
 
   // ---------- Lista de trabajos ----------
   function abrir(cuales) {
-    grupo = cuales || 'todos'; J.soltar(); const l = Object.entries(OFICIOS).filter(([, o]) => grupo === 'todos' || o.hospital); $('tb-titulo').textContent = grupo === 'todos' ? '💼 Oficina de Trabajos' : '🏥 Hospital'; $('tb-texto').textContent = T ? 'Ya estás trabajando. Si escoges otro, termina este' : 'Escoge un trabajo. Entre más turnos hagas, más te pagan';
+    grupo = cuales || 'todos'; J.soltar(); const l = Object.entries(OFICIOS).filter(([, o]) => o.pro ? grupo === 'todos' && Academia.puede(o.pro) : grupo === 'todos' || o.hospital); $('tb-titulo').textContent = grupo === 'todos' ? '💼 Oficina de Trabajos' : '🏥 Hospital'; $('tb-texto').textContent = T ? 'Ya estás trabajando. Si escoges otro, termina este' : 'Escoge un trabajo. Entre más turnos hagas, más te pagan';
     $('tb-lista').className = 'desliza'; $('tb-lista').replaceChildren(...l.map(([id, o]) => { const b = document.createElement('button'), r = rango(id); b.innerHTML = `<em>${o.ico}</em><span><b>${o.nombre}</b><small>${o.que}</small><i>${r[1]} ${r[2]}${o.pie ? ' · 🚶 a pie' : ''}</i></span>`; b.onclick = () => { ver('trabajos', false); empezar(id); }; return b; })); ver('tb-fin', false); ver('trabajos', true); $('tb-lista').scrollTop = 0;
   }
   function empezar(id) {
@@ -52,7 +52,7 @@ const Trabajos = (() => {
   }
   function seguir(valor) { if (!T) return; const r = T.turno.next(valor); if (r.done) return terminar(r.value); T.pasa = r.value; if (T.pasa.entra) T.pasa.entra(); }
   function limpiar() {
-    const t = T; T = null; if (!t) return; t.gente.forEach(p => J.borrar(p.g)); t.cosas.forEach(c => J.borrar(c)); (t.mascotas || []).forEach(q => { J.borrar(q.g); escena.remove(q.hilo); q.hilo.geometry.dispose(); }); if (t.v) t.v.trabajo = false; if (destino && destino.trabajo) destino = null;
+    Chofer.beber(); const t = T; T = null; if (!t) return; t.gente.forEach(p => J.borrar(p.g)); t.cosas.forEach(c => J.borrar(c)); (t.mascotas || []).forEach(q => { J.borrar(q.g); escena.remove(q.hilo); q.hilo.geometry.dispose(); }); if (t.v) t.v.trabajo = false; if (destino && destino.trabajo) destino = null;
     marca.visible = flecha.visible = false; ver('b-destino', false); ver('trabajo', false); ver('tarea', false); Faena.cerrar(); ver('b-tarea', false); $('hud').classList.remove('tocando');
   }
   function terminar(resumen) {
@@ -122,6 +122,9 @@ const Trabajos = (() => {
   // Un minijuego de faenas.js. Paga según las estrellas y devuelve cuántas fueron (1 a 3)
   function faena(nombre, d) { const paso = { tipo: 'faena', quieto: true, paso() {}, texto: d.titulo, ico: d.ico, entra() { const mio = T; J.soltar(); Faena.abrir(nombre, d, nivel(T.id), q => { if (T !== mio || T.pasa !== paso) return; const n = Faena.estrellas(q); T.k.paga([3, 6, 9][n - 1]); paso.valor = n; paso.listo = true; }); } }; return paso; }
 
+  // Un caso de la Academia (academia.js). Devuelve de 1 a 3 estrellas
+  function caso(id) { const paso = { tipo: 'caso', quieto: true, paso() {}, texto: 'Resuelve el caso', ico: SABERES[id].ico, entra() { const mio = T; Academia.atender(id, n => { if (T !== mio || T.pasa !== paso) return; paso.valor = n; paso.listo = true; }); } }; return paso; }
+
   // ---------- Cosas que se ven: gatito en el árbol, fogata, basura, flores ----------
   function cosa(piezas, x, z, y = Ciudad.suelo(x, z)) { const m = new THREE.Mesh(juntar(piezas), matMate); m.position.set(x, y, z); m.castShadow = true; escena.add(m); T.cosas.push(m); return m; }
   const chorro = (x, y, z, h = 1.4) => { const o = T.v || jugador; for (let i = 0; i < 16; i++) { const d = T.v ? 3 : 1.3, X = o.x + al(-.2, .2), Z = o.z + al(-.2, .2), t = .7; J.Particulas.lanzar(X, o.y + d * .8, Z, (x - X) / t + al(-1, 1), (h + y - o.y - d * .8) / t + 6 * t, (z - Z) / t + al(-1, 1), uno([0x6fd0ff, 0xbfeaff, 0xffffff]), al(.15, .32), t, 12); } };
@@ -147,11 +150,14 @@ const Trabajos = (() => {
 
   // ---------- Lo que usa cada trabajo ----------
   const ayudas = () => ({
-    get nivel() { return nivel(T.id); }, get jugador() { return carro || jugador; }, golpes: 0, dado, uno, mezcla: revuelve, parada, junto, persona, cosa, escena: dibujo, ir, suben, bajan, espera, toca, faena, pregunta, aviso: t => J.aviso(t), cara: globo, camas: () => camasH,
+    get nivel() { return nivel(T.id); }, get jugador() { return carro || jugador; }, golpes: 0, dado, uno, mezcla: revuelve, parada, junto, persona, cosa, escena: dibujo, ir, suben, bajan, espera, toca, faena, caso, pregunta, aviso: t => J.aviso(t), cara: globo, camas: () => camasH,
     sitio(min, max, desde) { const o = desde ? { x: desde[0], z: desde[1] } : carro || jugador, l = revuelve(todas().filter(s => { const d = Math.hypot(s.x - o.x, s.z - o.z); return d > min && d < max; })); return l.find(s => libre(s) && !T.gente.some(p => Math.hypot(p.x - s.ax, p.z - s.az) < 25)) || junto(0, 0); },
     parques(n) { const o = carro || jugador; let x = o.x, z = o.z; const l = PARQUES.map(c => c.split(',').map(v => nodo(+v) + PASO / 2)), r = []; while (r.length < n && l.length) { l.sort((a, b) => Math.hypot(a[0] - x, a[1] - z) - Math.hypot(b[0] - x, b[1] - z)); const q = l.shift(); [x, z] = q; r.push({ x: q[0], z: q[1] + 5, ax: q[0], az: q[1] + 5, dx: 1, dz: 0 }); } return r; },
     paga(n) { const p = Math.round(n * rango(T.id)[3]); T.ganado += p; J.ganar(p); Sonido.compra(); const o = carro || jugador; J.estallido(o.x, o.y + 3, o.z, [0xffc91f, 0xffe680], 10, 3); pintar(true); },
-    propina(nombre) { const g = T.k.golpes; T.k.golpes = 0; if (g < 1) { T.k.paga(5); J.aviso(`😊 ${nombre}: «¡Qué viaje tan suave!» Propina 🪙`); } else J.aviso(g > 3 ? `😵 ${nombre}: «¡Uf, cuántos golpes! Gracias»` : `🙂 ${nombre}: «¡Gracias por traerme!»`); },
+    // El café: se sirve al arrancar con pasajeros y al llegar paga según lo que quedó. Si manejó el robot, no hay premio
+    viaje() { T.k.golpes = 0; Chofer.servir(); },
+    llega() { const c = Chofer.beber(), n = c > .75 ? 4 : c > .4 ? 2 : 0; if (n) T.k.paga(n); return c < 0 ? '' : c > .75 ? '☕ ¡Ni una gota!' : c > .4 ? '☕ Casi lleno' : '☕ Se derramó: frena con tiempo'; },
+    propina(nombre) { const taza = T.k.llega(), fin = taza ? ' · ' + taza : '', g = T.k.golpes; T.k.golpes = 0; if (g < 1) { T.k.paga(5); J.aviso(`😊 ${nombre}: «¡Qué viaje tan suave!»${fin}`); } else J.aviso(g > 3 ? `😵 ${nombre}: «¡Uf, cuántos golpes! Gracias»${fin}` : `🙂 ${nombre}: «¡Gracias por traerme!»${fin}`); },
     alegra(p, t) { globo(p, t); p.brinca = 1.6; p.fuera = 10; Sonido.gesto('cara'); J.estallido(p.x, 2.6, p.z, J.FIESTA, 12); },
     letrero(t, s) { const m = cosa([{ g: new THREE.CylinderGeometry(.08, .08, 3, 8), p: [0, 1.5, 0], c: 0xffffff }, caja(1.5, 1, .12, 0, 3.2, 0, 0x7a4fc9, null, .05), caja(3, .16, .8, 0, .6, 1.1, 0xc98850), caja(.16, .6, .7, 1.2, .3, 1.1, 0x3b4157), caja(.16, .6, .7, -1.2, .3, 1.1, 0x3b4157)], s.ax + s.dx * 3.6, s.az + s.dz * 3.6), c = cartel(t, 1.1); m.rotation.y = Math.atan2(s.x - s.ax, s.z - s.az); c.position.set(0, 4.3, 0); m.add(c); },
     paciente(c, cara) { const p = persona({ ax: c.px, az: c.pz, dx: 0, dz: 0, x: c.px, z: c.pz + 1 }); p.sienta = true; p.y = c.py; p.a = 0; globo(p, cara); return p; },

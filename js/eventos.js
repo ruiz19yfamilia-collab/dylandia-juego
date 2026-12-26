@@ -12,7 +12,7 @@ const Eventos = (() => {
   const pinta = () => $('ev-abrir').style.setProperty('--q', Math.max(0, E.queda / E.segundos).toFixed(3));
   function quitar(como) { if (!E) return; const e = E; E = null; mostrar(false); espera = como === 'abre' ? CADA : Math.min(TOPE, espera * 1.4); falta = espera; if (como === 'abre') e.abrir(); }
   // Las misiones del búho: el repaso de algo que le cuesta, o algo que casi no ha probado
-  const FUENTES = [{ crea: () => { const g = J.guardado; if (!Aprende.activo(g)) return null; const q = Aprende.elige(g, t => t.startsWith('m:') ? 2 : Retos.datos(t).n); return { id: 'buho', ico: '🦉', texto: q.nuevo ? '¡El búho te muestra algo nuevo!' : '¡El búho tiene una misión!', abrir: () => { J.soltar(); Retos.repasar(q.t, q.n); } }; } }];
+  const FUENTES = [{ crea: () => { const g = J.guardado; if (!Aprende.activo(g)) return null; const q = Aprende.elige(g, t => /^[mp]:/.test(t) ? 2 : Retos.datos(t).n); return { id: 'buho', ico: '🦉', texto: q.nuevo ? '¡El búho te muestra algo nuevo!' : '¡El búho tiene una misión!', abrir: () => { J.soltar(); if (q.t.startsWith('p:')) return Academia.repaso(q.t.slice(2)); Retos.repasar(q.t, q.n); } }; } }];
   function paso(dt) {
     const si = !ocupado(); if (E) { mostrar(si); if (!si) return; E.queda -= dt; pinta(); if (E.segundos - E.queda > 7) $('evento').classList.remove('dice'); if (E.queda <= 0) quitar('solo'); return; }
     if (!si) return; falta -= dt; if (falta > 0) return; const o = FUENTES[Math.floor(Math.random() * FUENTES.length)].crea(); if (!o || !anunciar(o)) falta = 60;
