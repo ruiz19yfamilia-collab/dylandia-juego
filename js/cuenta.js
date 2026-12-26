@@ -76,12 +76,32 @@ const Cuenta = (() => {
   async function revisarNombre() { const n = $('nombre').value.trim(); hay = false; if (yo || !n) return; const r = await pide('hay', { nombre: n }); hay = r.n === 200 && r.d.hay && $('nombre').value.trim() === n; }
   function falta() { if (yo || !hay || insiste) return false; abrir(`¿Eres ${$('nombre').value.trim()}? Ese nombre tiene cuenta. Escribe la contraseña para seguir tu partida.`); return true; }
 
-  $('b-cuenta').onclick = () => abrir(); $('cu-cerrar').onclick = () => ver('mi-cuenta', false); $('cu-crear').onclick = crear; $('cu-entrar').onclick = entrarA; $('cu-salir').onclick = salir; $('cu-cambiar').onclick = nueva;
+  // ---------- Llevar la partida a otro teléfono en un archivo (sirve sin internet y con el APK) ----------
+  // Lleva solo la partida de quien juega: ni contraseñas ni la clave de papás, que viven aparte
+  let traida = null; const TRAER = '📥 Traer mi partida';
+  const empacar = () => JSON.stringify({ dylandia: 1, nombre: guardado.nombre || '', fecha: new Date().toLocaleDateString('sv'), datos: guardado });
+  function desempacar(t) { try { const o = JSON.parse(String(t).replace(/^\uFEFF/, '')), g = o.datos, objeto = v => !!v && typeof v === 'object' && !Array.isArray(v); return o.dylandia === 1 && objeto(g) && Number.isFinite(g.monedas) && objeto(g.carros) && Object.keys(g.carros).length ? g : null; } catch (e) { return null; } }
+  function olvidar() { traida = null; $('cu-traer').textContent = TRAER; $('cu-archivo').value = ''; }
+  function sacar() {
+    const n = (guardado.nombre || 'Dylandia').normalize('NFD').replace(/[^A-Za-z0-9]/g, '') || 'Dylandia', a = document.createElement('a'), u = URL.createObjectURL(new Blob([empacar()], { type: 'text/plain' })); a.href = u; a.download = `partida-de-${n}.txt`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 20000);
+    Sonido.aro(); dice(`📤 El archivo «${a.download}» quedó en Descargas. Pásalo al otro teléfono y allá toca «Traer mi partida».`);
+  }
+  function traer() {
+    if (yo) return dice('Primero sal de tu cuenta. Después trae la partida.', 1); if (!traida) return $('cu-archivo').click();
+    pone(PARTIDA + '-antes-de-traer', JSON.stringify(guardado)); cambiar(JSON.stringify(traida)); // la que había aquí no se borra
+  }
+  async function leerArchivo() {
+    const f = $('cu-archivo').files[0]; if (!f) return; const g = f.size < 2e6 ? desempacar(await f.text().catch(() => '')) : null; if (!g) { olvidar(); Sonido.no(); return dice('Ese archivo no es una partida de Dylandia. Busca el que se llama «partida-de-…».', 1); }
+    traida = g; $('cu-traer').textContent = '✅ Sí, ponerla aquí'; Sonido.aro(); dice(`Partida de ${g.nombre || 'alguien'}: ${cuenta(g)}. ${conAvance(guardado) ? `Cambia la que hay en este teléfono (${cuenta(guardado)}). ` : ''}¿La ponemos?`);
+  }
+  $('cu-sacar').onclick = sacar; $('cu-traer').onclick = traer; $('cu-archivo').onchange = leerArchivo;
+
+  $('b-cuenta').onclick = () => { olvidar(); abrir(); }; $('cu-cerrar').onclick = () => ver('mi-cuenta', false); $('cu-crear').onclick = crear; $('cu-entrar').onclick = entrarA; $('cu-salir').onclick = salir; $('cu-cambiar').onclick = nueva;
   $('cu-solo').onclick = () => { insiste = true; ver('mi-cuenta', false); }; $('cu-ver').onclick = () => { const v = $('cu-clave').type === 'password'; $('cu-clave').type = v ? 'text' : 'password'; $('cu-ver').textContent = v ? '🙈' : '👁️'; };
   $('nombre').addEventListener('change', () => { insiste = false; revisarNombre(); }); for (const i of ['cu-nombre', 'cu-clave', 'cu-nueva']) $(i).addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') e.target.blur(); });
   setInterval(() => subir(), CADA); addEventListener('online', () => subir());
   // Al salir de la página se manda lo último de modo que llegue aunque se cierre. Los dos avisos pueden llegar juntos: subir() deja pasar solo uno
   const irse = () => subir(false, true); document.addEventListener('visibilitychange', () => { if (document.hidden) irse(); }); addEventListener('pagehide', irse);
   pintar(); alAbrir();
-  return { falta, subir, conAvance, get yo() { return yo && yo.nombre; }, pase: () => yo ? { nombre: yo.nombre, ficha: yo.ficha } : {}, get dudando() { return dudando; } };
+  return { empacar, desempacar, falta, subir, conAvance, get yo() { return yo && yo.nombre; }, pase: () => yo ? { nombre: yo.nombre, ficha: yo.ficha } : {}, get dudando() { return dudando; } };
 })();
