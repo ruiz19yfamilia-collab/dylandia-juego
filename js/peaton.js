@@ -60,6 +60,7 @@ function rescate() {
   else if (MegaPista.aqui()) { MegaPista.volverInicio(); return Sonido.aro(); }
   else if (Mapas.aqui()) { Mapas.volver(); return Sonido.aro(); }
   else if (Editor.paseando()) { Editor.alInicio(); return Sonido.aro(); }
+  else if (!carrera && Barrio.esta(o.x, o.z)) Barrio.rescate(o);
   else if (!carrera) {
     // A la calle más cercana, en el carril derecho
     const cx = lim(Math.round((o.x + MITAD) / PASO), 0, NODOS - 1), cz = lim(Math.round((o.z + MITAD) / PASO), 0, NODOS - 1);

@@ -21,7 +21,9 @@ function chocarCirculo(o, x, z, r, y) {
     if (Math.abs(dx) > R || Math.abs(dz) > R || y > (t.alto ?? 99) || (t.barco && !(o && o.t && o.t.barco))) continue; // barco: la orilla solo detiene a los barcos
     const d = Math.hypot(dx, dz) || .01; if (d < R) prueba(dx / d, dz / d, R - d);
   }
+  if (Ciudad.circuito && Ciudad.circuito.sala) { Edificios.pared(prueba, x, z, r); return mejor; } // dentro de un edificio mandan sus paredes
   const B = Ciudad.borde;
+  if (!Ciudad.circuito && x > B) { const o = Barrio.orilla(x, z); if (o) prueba(...o); return mejor; } // el Barrio de los Sabios se sale del cuadro por el este
   const enPlaya = !Ciudad.circuito && z > B - 3 && Math.abs(x) < PLAYA.x + 4; // la playa se sale del cuadro de la ciudad
   if (enPlaya) { if (z > B + 2) { if (x > PLAYA.x) prueba(-1, 0, x - PLAYA.x); if (x < -PLAYA.x) prueba(1, 0, -PLAYA.x - x); } if (z > PLAYA.z1) prueba(0, -1, z - PLAYA.z1); return mejor; }
   if (x > B) prueba(-1, 0, x - B); if (x < -B) prueba(1, 0, -B - x);
@@ -61,7 +63,7 @@ function gravedad(o, dt, px, pz) {
 }
 
 // Hacia dónde ayuda a enderezar: la pista en un circuito, la calle en la ciudad
-const rumboRecto = v => { if (Ciudad.circuito && carrera) { const p = carrera.r.en(carrera.s + 5); return Math.atan2(p.dx, p.dz); } return Math.round(v.a / 1.5708) * 1.5708; };
+const rumboRecto = v => { if (Ciudad.circuito && carrera) { const p = carrera.r.en(carrera.s + 5); return Math.atan2(p.dx, p.dz); } if (Barrio.esta(v.x, v.z)) return Barrio.rumbo(v.x, v.z, v.a); return Math.round(v.a / 1.5708) * 1.5708; };
 function fisicaAuto(v, dt, gas, dir, freno) {
   // M: el carácter del vehículo (manejo.js). El timón llega con el retraso propio de cada uno: rápido en una moto, lento en un bus
   const M = v.modo === 'jugador' ? Manejo.estilo(v.tipo) : Manejo.NEUTRO; if (M.vol) dir = v.vol = Math.abs(v.vol = mezcla(v.vol || 0, dir, suave(M.vol * (dir * (v.vol || 0) <= 0 ? 1.6 : 1), dt))) < .01 ? 0 : v.vol;

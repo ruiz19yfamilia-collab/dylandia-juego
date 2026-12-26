@@ -68,6 +68,7 @@ const enCiudad = () => !Ciudad.circuito;
   { nombre: 'trabajos', si: () => !!Trabajos.activo, paso: dt => Trabajos.paso(dt) },
   { nombre: 'animales', paso: pasoAnimales },
   { nombre: 'lugares', si: enCiudad, paso: dt => Lugares.paso(dt, tiempo) },
+  { nombre: 'barrio', si: enCiudad, paso: dt => Barrio.paso(dt, tiempo) },
   { nombre: 'talleres', si: enCiudad, paso: dt => Talleres.paso(dt) },
   { nombre: 'gasolina', paso: dt => Gasolina.paso(dt) },
   { nombre: 'energia', paso: dt => Energia.paso(dt) },
@@ -111,6 +112,7 @@ let hud = 0;
   { nombre: 'paseo', si: () => carrera && carrera.r.circuito && carrera.fase === 'cuenta' && !carrera.lista, pintar: conHud(() => { Circuitos.paseo(camara, carrera.r, lim((7.6 - carrera.t + (Formula.estado ? Formula.estado.larga : 0)) / 3.6, 0, 1)); seguirSol(carro.x, carro.z); }) },
   { nombre: 'noria', si: () => Lugares.montado(), pintar: conHud(() => { Lugares.camaraNoria(); seguirSol(jugador.x, jugador.z); }) },
   { nombre: 'mimos', si: () => Mimos.abierto(), pintar: mundo(dt => { Mimos.camara(dt); seguirSol(jugador.x, jugador.z); }) },
+  { nombre: 'vestier', si: () => Vestier.abierto(), pintar: mundo(dt => { Vestier.camara(dt); seguirSol(jugador.x, jugador.z); }) },
   { nombre: 'gasolina', si: () => Gasolina.llenando(), pintar: mundo(dt => { Gasolina.camara(dt); seguirSol(carro.x, carro.z); }) },
   { nombre: 'torneo', si: () => jugando && Pruebas.mirando(), pintar: conHud(dt => { Pruebas.camara(dt); seguirSol(jugador.x, jugador.z); }) },
   { nombre: 'buceo', si: () => jugando && Buceo.activo, pintar: conHud(dt => Buceo.camara(dt)) },
@@ -156,7 +158,7 @@ const MUNDO = {
 // Los módulos, en orden. Uno nuevo se agrega aquí y en ningún otro lado: recibe MUNDO en su función preparar()
 const MODULOS = {
   Policia, Parque, Empujables, Tropiezos, Formula, Gestos, Lugares, Acrobacias, Fantasia, Energia, Ranking, MegaPista, Radio, Prestados, Familia, FamiliaMas, Rescate, Trabajos, Niveles,
-  Mapas, Isla, Navidad, Valle, Misterio, Dojo, Patio, Pruebas, Ruedas, Aviones, Cielo, Casas, Decora, Pesca, Garaje, Disco, Mimos, Olimpo, Duelo, Atleta, Cine, Mision, Historia, RobotsVista, Diario, Editor, Recuerdos, Buceo, Concurso, Zoom, Eventos, Papas, Creador, Amistad, Colorear, Fosiles, Autodromo, Exhibicion, Chofer, Academia
+  Mapas, Isla, Navidad, Valle, Misterio, Dojo, Patio, Pruebas, Ruedas, Aviones, Cielo, Casas, Decora, Pesca, Garaje, Disco, Mimos, Olimpo, Duelo, Atleta, Cine, Mision, Historia, RobotsVista, Diario, Editor, Recuerdos, Buceo, Concurso, Zoom, Eventos, Papas, Creador, Amistad, Colorear, Fosiles, Autodromo, Exhibicion, Chofer, Academia, Vestier, Barrio, Edificios
 };
 GranPremio.preparar({ render, guardado, guardar, soltar: () => soltarTodo(), volver: abrirMenu, correr: r => empezarCarrera(r) });
 Motor.conectar(MODULOS, MUNDO);

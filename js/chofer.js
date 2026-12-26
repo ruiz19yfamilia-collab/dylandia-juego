@@ -20,7 +20,7 @@ const Chofer = (() => {
   function deTramo(eje, k, n, E = especiales()) { // eje 0: calle que baja (x fija); 1: calle que cruza. k: cuál calle · n: entre qué esquinas
     const c = eje ? [[n, k - 1], [n, k]] : [[k - 1, n], [k, n]]; if (c.some(q => E.has(q.join()))) return 30; return k === 0 || k === NODOS - 1 ? 80 : 50;
   }
-  function limite(x, z) { const u = lim((x + MITAD) / PASO, 0, NODOS - 1), w = lim((z + MITAD) / PASO, 0, NODOS - 1), i = Math.round(u), j = Math.round(w), n = v => Math.min(NODOS - 2, Math.floor(v)); return Math.abs(u - i) <= Math.abs(w - j) ? deTramo(0, i, n(w)) : deTramo(1, j, n(u)); }
+  function limite(x, z) { if (Barrio.esta(x, z)) return 30; const u = lim((x + MITAD) / PASO, 0, NODOS - 1), w = lim((z + MITAD) / PASO, 0, NODOS - 1), i = Math.round(u), j = Math.round(w), n = v => Math.min(NODOS - 2, Math.floor(v)); return Math.abs(u - i) <= Math.abs(w - j) ? deTramo(0, i, n(w)) : deTramo(1, j, n(u)); }
   // Las señales de verdad, al borde de la calle
   function ponerSenales() {
     if (senales) { liberar(senales); senales = null; } if (Ciudad.id !== 'dilania' || Ciudad.circuito) return; senales = new THREE.Group(); const E = especiales(), l = { 30: [], 50: [], 80: [] };
@@ -43,11 +43,11 @@ const Chofer = (() => {
   // Convierte el camino (que va por la mitad de la calle) en uno por el carril derecho
   function carril(l) {
     const p = l.filter((q, i) => !i || d2(q, l[i - 1]) > 1.2); if (p.length < 2) return [l[0], l[l.length - 1]]; const N = p.length - 1, t = [];
-    for (let i = 0; i < N; i++) { const L = d2(p[i], p[i + 1]), dx = (p[i + 1][0] - p[i][0]) / L, dz = (p[i + 1][1] - p[i][1]) / L, recta = Math.min(Math.abs(dx), Math.abs(dz)) < .02, k = recta && enCalle(p[i]) && enCalle(p[i + 1]) ? CARRIL : 0; t.push({ dx, dz, k }); }
+    for (let i = 0; i < N; i++) { const L = d2(p[i], p[i + 1]), dx = (p[i + 1][0] - p[i][0]) / L, dz = (p[i + 1][1] - p[i][1]) / L, recta = Math.min(Math.abs(dx), Math.abs(dz)) < .02, k = recta && enCalle(p[i]) && enCalle(p[i + 1]) ? CARRIL : Barrio.esta(...p[i]) && Barrio.esta(...p[i + 1]) && i && i < N - 1 ? 3.1 : 0; t.push({ dx, dz, k }); }
     const s = [p[0]]; for (let i = 1; i < N; i++) { const a = t[i - 1], b = t[i], q = p[i], c = a.dx * b.dx + a.dz * b.dz, A = [q[0] - a.dz * a.k, q[1] + a.dx * a.k], B = [q[0] - b.dz * b.k, q[1] + b.dx * b.k]; if (c < -.7) s.push(A, B); else if (c > .7) s.push(b.k ? B : A); else s.push([q[0] - a.dz * a.k - b.dz * b.k, q[1] + a.dx * a.k + b.dx * b.k]); }
     s.push(p[N]); return s;
   }
-  const enCalle = ([x, z]) => { const f = v => Math.abs((v + MITAD) / PASO - Math.round((v + MITAD) / PASO)) * PASO < 1; return f(x) || f(z); };
+  const enCalle = ([x, z]) => { if (x > MITAD + 1) return false; const f = v => Math.abs((v + MITAD) / PASO - Math.round((v + MITAD) / PASO)) * PASO < 1; return f(x) || f(z); };
   function trazar(v, T) { const l = carril(Guia.trazarRuta([v.x, v.z], [T.x, T.z], true)); let s = 0; R = l.map((q, i) => ({ x: q[0], z: q[1], s: s += i ? d2(q, l[i - 1]) : 0 })); van = 0; meta = [T.x, T.z]; }
   function donde(v) { let m = 1e9, s = van; for (let i = 1; i < R.length; i++) { const a = R[i - 1], b = R[i], L = b.s - a.s || 1; if (b.s < van - 6 || a.s > van + 45) continue; const k = lim(((v.x - a.x) * (b.x - a.x) + (v.z - a.z) * (b.z - a.z)) / (L * L), 0, 1), d = Math.hypot(a.x + (b.x - a.x) * k - v.x, a.z + (b.z - a.z) * k - v.z) + Math.max(0, van - a.s - k * L) * .3; if (d < m) { m = d; s = a.s + k * L; } } van = s; return m; }
   function en(s) { let i = 1; while (i < R.length - 1 && R[i].s < s) i++; const a = R[i - 1], b = R[i], k = lim((s - a.s) / (b.s - a.s || 1), 0, 1); return [a.x + (b.x - a.x) * k, a.z + (b.z - a.z) * k]; }

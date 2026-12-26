@@ -37,7 +37,7 @@ const Guia = (() => {
   // Devuelve los puntos por donde pasa el camino. En la ciudad va por las calles; en los demás mapas, derecho
   function trazarRuta(a, b, libre) {
     if (!libre || (d2(a, b) < 45 && despejado(a, b))) return [a, b];
-    const A = calle(a), B = calle(b); let mejor = null, L = 1e9; if (A.eje === B.eje && A.k === B.k) return [a, A.p, B.p, b];
+    if (Barrio.esta(...a) || Barrio.esta(...b)) return Barrio.ruta(a, b, (p, q) => trazarRuta(p, q, true)); const A = calle(a), B = calle(b); let mejor = null, L = 1e9; if (A.eje === B.eje && A.k === B.k) return [a, A.p, B.p, b];
     for (const m of A.n) for (const n of B.n) for (const giro of [0, 1]) { const P = [nodo(m[0]), nodo(m[1])], Q = [nodo(n[0]), nodo(n[1])], C = giro ? [P[0], Q[1]] : [Q[0], P[1]], l = [a, A.p, P, C, Q, B.p, b]; let s = 0, vueltas = 0; for (let i = 1; i < l.length; i++) s += d2(l[i - 1], l[i]); if (d2(P, C) > 1 && d2(C, Q) > 1) vueltas = 6; if (s + vueltas < L) { L = s + vueltas; mejor = l; } }
     return mejor;
   }

@@ -89,7 +89,7 @@ const Lugares = (() => {
       const l = letrero('TRAMPOLINES: ¡SALTA!', '#3a86ff', 8, 1.3); l.position.set(x - 13, 3.4, z + 20.6); l.rotation.y = Math.PI; g.add(l); mesa(x + 8, z - 1.5, y, 0xff70a6); mesa(x + 16, z - 1.5, y, 0xffd23f); H.arbol(x + 3, z - 20, 1); H.arbol(x + 3, z + 20, 1);
     }
     { const [x, z] = centro(LUGARES.disco.cuadra); LUGARES.disco.x = x; LUGARES.disco.z = z; Disco.construir({ H, x, z, malla, local, mesa, luces, cil, letrero }); }
-    Talleres.construir({ H, malla, letrero, locales, centro, cil }); Gasolina.construir({ H, malla, letrero, locales, centro, cil }); Trabajos.construir({ H, malla, letrero, locales, centro, cil }); Atleta.construir({ H, malla, letrero, locales, centro, cil }); Academia.construir({ H, malla, letrero, locales, centro, cil }); tenderos.push(...locales.gente);
+    Talleres.construir({ H, malla, letrero, locales, centro, cil }); Gasolina.construir({ H, malla, letrero, locales, centro, cil }); Trabajos.construir({ H, malla, letrero, locales, centro, cil }); Atleta.construir({ H, malla, letrero, locales, centro, cil }); Academia.construir({ H, malla, letrero, locales, centro, cil }); Barrio.construir({ ...H, locales, sillas }); tenderos.push(...locales.gente);
     { // ---------- Playa ----------
       const X = PLAYA.x, Z0 = PLAYA.z0, Z1 = PLAYA.z1, zc = (Z0 + Z1) / 2; LUGARES.playa.x = 0; LUGARES.playa.z = Z0 + 34;
       const arena = new THREE.Mesh(new THREE.BoxGeometry(X * 2 + 8, 2, Z1 - Z0 + 4), new THREE.MeshLambertMaterial({ color: T.arena, map: G.grano(.16, 30, 12) })); arena.position.set(0, -1.05, zc + 2); arena.receiveShadow = true; g.add(arena);
@@ -105,7 +105,7 @@ const Lugares = (() => {
       Ciudad.playas = [[-30, Z1 - 5], [30, Z1 - 5], [0, Z0 + 38], [-58, Z0 + 50], [52, Z0 + 12]];
     }
   }
-  const marcas = () => ['comercio', 'mirador', 'feria', 'playa', 'disco'].map(k => ({ ...LUGARES[k], tipo: 'social' })).concat(Talleres.marcas(), Gasolina.marcas(), Trabajos.marcas(), Atleta.marcas(), Academia.marcas());
+  const marcas = () => ['comercio', 'mirador', 'feria', 'playa', 'disco'].map(k => ({ ...LUGARES[k], tipo: 'social' })).concat(Talleres.marcas(), Gasolina.marcas(), Trabajos.marcas(), Atleta.marcas(), Academia.marcas(), Barrio.marcas(), ['hospital', 'academia'].map(id => ({ tipo: 'saber', ico: SALAS[id].ico, nombre: SALAS[id].nombre, x: Edificios.puertas[id].x, z: Edificios.puertas[id].z })));
 
   // ---------- Paso a paso ----------
   const pos = () => J.vehiculo || J.jugador;

@@ -73,8 +73,8 @@ G.nubes = escena => {
 };
 
 // ---------- Mar ----------
-G.mar = orilla => {
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(1100, 1100), new THREE.ShaderMaterial({
+G.mar = (orilla, discos = []) => { // discos: tierra redonda pegada al cuadro, [x, z, radio]
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(discos.length ? 1900 : 1100, discos.length ? 1900 : 1100), new THREE.ShaderMaterial({
     uniforms: { t: G.t, fino: G.fino, sol: { value: SOL }, ...G.clima }, toneMapped: false,
     vertexShader: 'varying vec3 w; void main(){ vec4 p = modelMatrix * vec4(position, 1.); w = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }',
     fragmentShader: `varying vec3 w; uniform float t, noche, fino; uniform vec3 sol, ha, hb, ma, mb;
@@ -84,7 +84,7 @@ G.mar = orilla => {
         vec2 p = w.xz; float lejos = length(w - cameraPosition), cerca = 1. - smoothstep(60., 260., lejos);
         vec2 o = vec2(sin(p.x*.31 + t*1.1 + sin(p.y*.17)*2.) + sin(p.x*.83 - p.y*.6 + t*1.7)*.6, sin(p.y*.35 - t*1.3 + sin(p.x*.21)*2.) + sin(p.y*.9 + p.x*.5 - t*1.5)*.6);
         vec3 n = normalize(vec3(o.x*.11*(.3+cerca), 1., o.y*.11*(.3+cerca))), v = normalize(cameraPosition - w);
-        float d = max(abs(p.x), abs(p.y)) - ${orilla.toFixed(1)};
+        float d = max(abs(p.x), abs(p.y)) - ${orilla.toFixed(1)}; ${discos.map(([x, z, r]) => `d = min(d, length(p - vec2(${x.toFixed(1)}, ${z.toFixed(1)})) - ${(r + 10).toFixed(1)});`).join(' ')}
         vec3 c = mix(ma, mb, smoothstep(0., 45., d));
         c += (o.x + o.y) * .028 * cerca;
         c = mix(c, ha * .96, pow(1. - max(dot(n, v), 0.), 4.) * .65);

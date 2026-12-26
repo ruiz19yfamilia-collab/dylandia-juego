@@ -6,7 +6,7 @@ function cambiarCiudad(id, otraVez = false) { // otraVez: volver a construir el 
   if (carrera) salirCarrera(); const M = Mapas.de(id); if (!M && (!Object.prototype.hasOwnProperty.call(CIUDADES, id) || CIUDADES[id].oculta)) id = 'dilania'; if (id === Ciudad.id && !otraVez) return;
   if (id === Casas.ID && !Casas.lista()) { id = 'dilania'; if (id === Ciudad.id) return; }
   Policia.limpiar(); carro = null; pasajero = null; [...autos].forEach(v => { if (!v.quien) quitarAuto(v); });
-  montarCiudad(id); guardado.ciudad = Ciudad.id === Casas.ID ? 'dilania' : Ciudad.id; guardar(); Motor.avisar('ciudad', id);
+  montarCiudad(id); guardado.ciudad = Ciudad.id === Casas.ID || Edificios.aqui() ? 'dilania' : Ciudad.id; guardar(); Motor.avisar('ciudad', id);
   const A = Ciudad.aeropuerto; Object.assign(jugador, { x: A.x, z: A.z, y: Ciudad.suelo(A.x, A.z), vy: 0, a: -Math.PI / 2 }); jugador.g.visible = !vuelo; if (mascota) { mascota.x = A.x + 1; mascota.z = A.z - 1; }
   RUTAS.forEach(q => q.marca.visible = !M); if (M) { Lugares.ciudadNueva(); apagarCalle(); Mapas.llegar(); cam.giro = jugador.a; cam.lib = 0; cam.salta = true; return botones(); }
   if (!Tienda.deSerie(guardado.actual)) autoPropio(guardado.actual, nodo(+AEROPUERTO[0]) + 7.3, A.z, 0); // tu carro viaja contigo

@@ -2,7 +2,7 @@
 // Monedas para recoger y la bolsa del jugador.
 // ---------- Monedas ----------
 const Monedas = (() => {
-  const l = [], N = 170, geo = juntar([{ g: new THREE.CylinderGeometry(.62, .62, .16, 14), r: [Math.PI / 2, 0, 0], c: 0xffc91f }, { g: new THREE.CylinderGeometry(.42, .42, .2, 10), r: [Math.PI / 2, 0, 0], c: 0xffe680 }]);
+  const l = [], N = 220, geo = juntar([{ g: new THREE.CylinderGeometry(.62, .62, .16, 14), r: [Math.PI / 2, 0, 0], c: 0xffc91f }, { g: new THREE.CylinderGeometry(.42, .42, .2, 10), r: [Math.PI / 2, 0, 0], c: 0xffe680 }]);
   const m = new THREE.InstancedMesh(geo, matOro, N), o = new THREE.Object3D();
   m.frustumCulled = false; escena.add(m);
   const pon = (x, z, y) => { if (l.length < N) l.push({ x, z, y: (y ?? Ciudad.suelo(x, z)) + 1.1, t: 0 }); };
@@ -27,7 +27,7 @@ const Monedas = (() => {
         }
         o.position.set(c.x, c.y + Math.sin(tiempo * 3 + i) * .15, c.z); o.rotation.y = tiempo * 3 + i * .4; o.updateMatrix(); m.setMatrixAt(i, o.matrix);
       });
-      m.instanceMatrix.needsUpdate = true;
+      m.count = l.length; m.instanceMatrix.needsUpdate = true; // sin esto, en la casa se ven las monedas del mapa anterior
     }
   };
 })();

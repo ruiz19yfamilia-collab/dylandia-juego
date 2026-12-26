@@ -42,7 +42,8 @@ const Academia = (() => {
     Ciudad.edificios.push({ x0: x - 15.2, x1: x + 15.2, z0: z - 19.2, z1: z - 6.8, alto: 9 }); for (const s of [-10.5, -6, 6, 10.5]) Ciudad.arboles.push({ x: x + s, z: z - 5.6, r: .7 });
     malla(p, x, y, z); for (const [Z, a] of [[-3.6, 0], [-20.1, Math.PI]]) { const l = letrero('ACADEMIA DEL FUTURO', '#33458a', 17, 2.7); l.position.set(x, 10.4, z + Z); l.rotation.y = a; g.add(l); }
     ORDEN.forEach((id, i) => { const c = cartel(SABERES[id].ico, 1.7); c.position.set(x - 11.9 + i * 3.4, y + 13, z - 6 - Math.abs(i - 3.5) * .4); g.add(c); }); [[5.5, 1, 0x33458a, true], [-6, 2, 0x18958b, false]].forEach(([X, Z, c, largo]) => { const v = crearPersona({ camisa: c, pantalon: 0x22304f, piel: largo ? 0xb97a50 : 0xf2c39b, pelo: 0x2e221e, largo }); v.position.set(x + X, y + .1, z + Z); g.add(v); locales.gente.push(v); });
-    for (const [X, Z] of [[18, 14], [-18, 14], [-18, 3], [18, 3]]) H.arbol(x + X, z + Z, 1); locales.push({ tipo: 'academia', nombre: L.nombre, ico: L.ico, boton: 'APRENDER', x, z: z + 5, y, r: 7, usar: () => abrir() });
+    for (const [X, Z] of [[19, 19], [-18, 14], [-18, 3]]) H.arbol(x + X, z + Z, 1); locales.push({ tipo: 'academia', nombre: L.nombre, ico: L.ico, boton: 'APRENDER', x, z: z + 5, y, r: 7, usar: () => abrir() });
+    { const X = x + 13, Z = z + 5; malla([cil(3.4, 3.6, 5.4, 0, 2.7, 0, 0xf6f8ff, 20), { g: new THREE.SphereGeometry(3.6, 22, 10, 0, 6.2832, 0, Math.PI / 2), p: [0, 5.4, 0], c: azul }, caja(2.8, 3.8, .5, 0, 1.9, 3.4, 0xffd23f, null, .1), caja(2.2, 3.3, .6, 0, 1.65, 3.45, 0x9fe3ff, null, -1), bola(.4, 0, 9.2, 0, 0xffd23f, 2)], X, y, Z); const l = letrero('SALÓN DE RELIQUIAS', '#33458a', 7, 1.2); l.position.set(X, y + 4.7, Z + 3.75); g.add(l); Ciudad.arboles.push({ x: X, z: Z, r: 3.7, alto: 9 }); Edificios.puerta('academia', { x: X, z: Z + 6.6, a: 0 }); locales.unshift({ tipo: 'edificio', nombre: SALAS.academia.nombre, ico: SALAS.academia.ico, boton: 'ENTRAR', x: X, z: Z + 6, y, r: 3.4, usar: () => Edificios.entrar('academia') }); }
   }
   const marcas = () => [{ ...LUGARES.academia, tipo: 'trabajo' }];
 
@@ -113,6 +114,6 @@ const Academia = (() => {
   }
   function diploma(id) { const S = SABERES[id], d = de(id), t = titulo(d.n), z = pantalla('📜 Mi diploma', () => camino(id), S.color), c = cosa('div', 'ac-diploma'), e = d.e.reduce((s, v) => s + (+v || 0), 0); c.append(cosa('em', '', S.ico), cosa('small', '', 'La Academia del Futuro de Dylandia reconoce a'), cosa('b', 'nombre', J.guardado.nombre || 'Un gran estudiante'), cosa('span', '', `${t[1]} ${t[2]}`), cosa('b', '', S.nombre), cosa('small', '', `${e} de 18 estrellas · Aprendió, probó, se equivocó y volvió a intentar`)); z.append(c); Sonido.fanfarria(); }
 
-  return { PASOS, ORDEN, construir, marcas, abrir, camino, repaso, atender, puede, titulo, paso, de, avanza, get hablando() { return voz; },
+  return { hoja: { pantalla, di, cerrar }, PASOS, ORDEN, construir, marcas, abrir, camino, repaso, atender, puede, titulo, paso, de, avanza, get hablando() { return voz; },
     preparar(j) { J = j; $('ac-volver').onclick = () => { Sonido.aro(); if (atras) atras(); else cerrar(); }; $('ac-voz').onclick = () => voz && hablar(voz); Paneles.alCerrar('academia', () => { callar(); if (turno) { turno = null; Trabajos.parar(true); } }); } };
 })();

@@ -91,6 +91,9 @@ const Pilotos = (() => {
   // Camino por las calles: derecho si lo ve; si no, de esquina en esquina.
   function rumbo(v, X, Z, ve) {
     if (ve) { v.nodo = null; return [X, Z]; }
+    if (!Ciudad.circuito && (Barrio.esta(v.x, v.z) || Barrio.esta(X, Z))) { // por las calles curvas del barrio
+      v.nodo = null; const l = Barrio.ruta([v.x, v.z], [X, Z], (a, b) => Guia.trazarRuta(a, b, true)); let s = 0; for (let i = 1; i < l.length; i++) { s += Math.hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1]); if (s > 13) return l[i]; } return l[l.length - 1];
+    }
     const cerca = x => lim(Math.round(x / PASO + (NODOS - 1) / 2), 0, NODOS - 1);
     if (!v.nodo) v.nodo = [cerca(v.x), cerca(v.z)];
     if (Math.hypot(nodo(v.nodo[0]) - v.x, nodo(v.nodo[1]) - v.z) < 9) {

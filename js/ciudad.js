@@ -47,7 +47,7 @@ Ciudad.suelo = (x, z) => {
   return h;
 };
 // En la orilla no salen árboles donde está la playa o hay acrobacias. l: 0 sur, 1 norte, 2 este, 3 oeste
-Ciudad.libreOrilla = (l, a) => l === 0 ? Math.abs(a) > PLAYA.x + 6 : l === 1 ? a < -20 || a > 110 : true;
+Ciudad.libreOrilla = (l, a) => l === 0 ? Math.abs(a) > PLAYA.x + 6 : l === 1 ? a < -20 || a > 110 : l === 2 ? !Barrio.abierta(a) : true;
 
 // Quita la ciudad de antes y libera su memoria
 Ciudad.quitar = () => {
@@ -90,7 +90,7 @@ Ciudad.crear = (raiz, id) => {
     return m;
   }
   const lamb = (color, map) => new THREE.MeshLambertMaterial({ color, map });
-  const mar = G.mar(BORDE + 12); mar.position.y = -1.2; escena.add(mar);
+  const mar = G.mar(BORDE + 12, Barrio.TIERRA); mar.position.y = -1.2; escena.add(mar);
   const isla = (w, h, mat, y) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), mat); b.position.y = y - h / 2; b.receiveShadow = true; escena.add(b); };
   Ciudad.borde = BORDE; isla(BORDE * 2 + 24, 2, lamb(T.arena, G.grano(.16, 30, 44)), -0.35); isla(BORDE * 2 - 8, 2, cambia('pasto', lamb(T.pasto, G.grano(T.nieve ? .07 : .2, 60, 34))), -0.12);
   const calle = new THREE.Mesh(new THREE.PlaneGeometry(MITAD * 2 + ANCHO, MITAD * 2 + ANCHO), lamb(T.calle, G.grano(.22, 40, 26)));
@@ -141,7 +141,7 @@ Ciudad.crear = (raiz, id) => {
       postes.push({ x: cx + t, z: cz + s * 25.2, r: s > 0 ? 0 : Math.PI }, { x: cx + s * 25.2, z: cz + t, r: s * Math.PI / 2 });
     }
   }
-  const ayudas = { g: escena, T, rnd, elige, arbol }; Lugares.construir(ayudas); Acrobacias.construir(ayudas);
+  const ayudas = { g: escena, T, rnd, elige, arbol, copias, cambia, flores }; Lugares.construir(ayudas); Acrobacias.construir(ayudas);
   // Palmeras y árboles de la orilla
   for (let k = 0; k < 150; k++) { const t = rnd() * 2 - 1, l = Math.floor(rnd() * 4), d = BORDE - (l < 2 ? 13 : 4) + rnd() * (l < 2 ? 9 : 2), a = t * (BORDE - 11); if (Ciudad.libreOrilla && !Ciudad.libreOrilla(l, a)) continue; arbol(l < 2 ? a : l === 2 ? d : -d, l === 0 ? d : l === 1 ? -d : a, 0.9 + rnd() * .7, rnd() < T.palmas); }
 

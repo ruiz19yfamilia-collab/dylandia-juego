@@ -324,6 +324,13 @@
   <div id="mi-lista" class="desliza"></div>
 </div>
 
+<div id="vestier" data-panel="libre" class="oculto">
+  <div class="cabeza"><button class="ficha boton" id="ve-yo">🧒 Yo</button><button class="ficha boton" id="ve-mascota">🐾 Mi mascota</button><button class="ficha boton chico" id="ve-cerrar" aria-label="Salir del vestier">✖️</button></div>
+  <div id="ve-grupos"></div>
+  <p id="ve-texto" aria-live="polite"></p>
+  <div id="ve-lista" class="desliza"></div>
+</div>
+
 <div id="plano" data-panel="pausa" class="pantalla oculto">
   <div id="p-marco"><canvas id="p-lienzo"></canvas><div id="p-botones"><button class="ficha boton chico" id="p-mas" aria-label="Acercar">➕</button><button class="ficha boton chico" id="p-menos" aria-label="Alejar">➖</button></div></div>
   <div id="p-lado"><div class="cabeza"><b id="p-titulo"></b><button class="ficha boton chico" id="p-cerrar" aria-label="Cerrar el mapa">✖️</button></div><small>Toca un lugar y una flecha te lleva</small><div id="p-lista" class="desliza"></div></div>
@@ -420,6 +427,7 @@
   <div id="tb-fin" class="fila oculto"><button class="grande" id="tb-otro">🔁 Otro turno</button><button class="ficha boton" id="tb-mas">💼 Otro trabajo</button><button class="ficha boton" id="tb-listo">Seguir paseando</button></div>
 </div>
 
+<div id="cortina" class="oculto" aria-live="polite"><em id="cortina-ico"></em><b id="cortina-texto"></b></div>
 <div id="academia" data-panel="pausa" class="pantalla oculto">
   <div class="cabeza"><button class="ficha boton chico" id="ac-volver" aria-label="Cerrar">✖️</button><h2 id="ac-titulo"></h2><button class="ficha boton chico oculto" id="ac-voz" aria-label="Leer en voz alta">🔊</button></div>
   <div id="ac-cuerpo" class="desliza"></div>
@@ -575,6 +583,10 @@
 <script src="js/marcas.js"></script>
 <script src="js/carroceria.js"></script>
 <script src="js/ciudad.js"></script>
+<script src="js/barrio.js"></script>
+<script src="js/salas.js"></script>
+<script src="js/salas3d.js"></script>
+<script src="js/edificios.js"></script>
 <script src="js/mascotas.js"></script>
 <script src="js/ropa.js"></script>
 <script src="js/moda.js"></script>
@@ -617,6 +629,7 @@
 <script src="js/circuitos.js"></script>
 <script src="js/megapista.js"></script>
 <script src="js/isla.js"></script>
+<script src="js/vestier.js"></script>
 <script src="js/casas.js"></script>
 <script src="js/muebles.js"></script>
 <script src="js/decora.js"></script>

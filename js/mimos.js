@@ -120,7 +120,7 @@ const Mimos = (() => {
   }
   function paso(dt) {
     for (let i = flotan.length - 1; i >= 0; i--) { const f = flotan[i]; f.t += dt; f.s.visible = f.t > 0; if (f.t > 1.5) { J.escena.remove(f.s); flotan.splice(i, 1); continue; } const k = Math.max(0, Math.sin(Math.max(0, f.t) / 1.5 * Math.PI)); f.s.scale.setScalar(.42 * k + .001); f.s.position.set(f.x + Math.sin(f.t * 4 + f.f) * .12, f.y + Math.max(0, f.t) * .9, f.z); }
-    if (!mascota) return; if (abierto()) { if (carro || !quien()) return cerrar(); const j = J.jugador; mascota.queda = true; j.g.rotation.y = j.a = dir; if (manoT > 0) { manoT -= dt; j.g.userData.bd.rotation.x = -.95 + Math.sin(manoT * 9) * .22; j.g.rotation.x = .28; } else j.g.rotation.x = 0; } else if (mascota.queda) { mascota.queda = false; J.jugador.g.rotation.x = 0; }
+    if (!mascota) return; if (abierto()) { if (carro || !quien()) return cerrar(); const j = J.jugador; mascota.queda = true; j.g.rotation.y = j.a = dir; if (manoT > 0) { manoT -= dt; j.g.userData.bd.rotation.x = -.95 + Math.sin(manoT * 9) * .22; j.g.rotation.x = .28; } else j.g.rotation.x = 0; } else if (mascota.queda && !Vestier.abierto()) { mascota.queda = false; J.jugador.g.rotation.x = 0; }
     if (Disco.miPaso() && !mascota.truco) { mascota.truco = { id: 'baila', t: 0 }; }
   }
   return { puesto, truco, mover, flotar, boton, abrir, cerrar, abierto, camara, paso, sabe, preparar(j) { J = j; $('b-mimos').onclick = abrir; $('mi-cerrar').onclick = cerrar; $('mi-trucos').onclick = () => { hoja = 'trucos'; Sonido.aro(); pintar(); $('mi-lista').scrollTop = 0; }; $('mi-ropa').onclick = () => { hoja = 'ropa'; Sonido.aro(); pintar(); $('mi-lista').scrollTop = 0; }; } };
